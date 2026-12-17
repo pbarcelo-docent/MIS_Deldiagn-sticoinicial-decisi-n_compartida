@@ -1,0 +1,2589 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="artifact-type" content="narrative">
+<meta name="design-style" content="briefing">
+<title>Herramientas de Análisis, Decisión y Programación en Intervención Social</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light;
+
+  /* 1. Briefing palette */
+  --background: #faf9f5;
+  --surface-container-low: #ffffff;
+  --surface-container: #f1efe8;
+  --surface-container-high: #e6e2d6;
+
+  --on-surface: #17181a;
+  --on-surface-variant: #56585c;
+
+  --outline: #17181a;
+  --outline-variant: #dedad0;
+
+  --primary: #17181a;
+  --on-primary: #faf9f5;
+  --primary-container: #f2b705;
+  --on-primary-container: #17181a;
+  --secondary: #1f4e5f;
+  --tertiary: #785008;
+  --error: #b42318;
+  --on-error: #ffffff;
+
+  --data-1: #1f4e5f;
+  --data-2: #d99000;
+  --data-3: #2b6e52;
+  --data-4: #b84a39;
+  --data-context: #c4bfb2;
+
+  /* Soft surface helpers derived from Briefing palette */
+  --tag-bg: #f5e6c4;
+  --positive-soft: #ebf4ef;
+  --error-soft: #fbeeed;
+  --info-soft: #eaf1f4;
+  --gold-soft: #fdf5d7;
+  --border-secondary: #c8c4b8;
+
+  /* Fonts */
+  --font-headline: 'Source Serif 4', serif;
+  --font-body: 'Plus Jakarta Sans', sans-serif;
+  --font-label: 'Geist Mono', monospace;
+
+  /* Shape */
+  --rounded: 0.25rem;
+  --rounded-lg: 0.375rem;
+  --rounded-full: 0.25rem;
+
+  /* Style effects */
+  --section-rule: 1.5px solid var(--outline);
+  --card-border: 1px solid var(--outline-variant);
+  --badge-radius: 2px;
+  --heading-tracking: -0.02em;
+  --label-tracking: 0.08em;
+
+  /* 3. Shared tokens */
+  --positive: #2b6e52;
+  --warning: #d99000;
+  --focus: #1f4e5f;
+
+  /* Narrative Type Scale */
+  --display-size: clamp(2.35rem, 1.4rem + 3.6vw, 4rem);
+  --headline-size: clamp(1.65rem, 1.2rem + 1.6vw, 2.35rem);
+  --subhead-size: clamp(1.15rem, 1.05rem + 0.45vw, 1.4rem);
+  --body-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+  /* Spacing scale (4pt base) */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+  --space-2xl: 4rem;
+  --space-3xl: 6rem;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+}
+
+/* Base reset */
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  overflow-x: clip;
+  margin: 0;
+  padding: 0;
+  background-color: var(--background);
+  color: var(--on-surface);
+  font-family: var(--font-body);
+  font-size: var(--body-size);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+header { position: static !important; }
+
+.page-grid {
+  display: grid;
+  gap: var(--space-xl);
+  padding: var(--space-xl) var(--space-lg) var(--space-3xl);
+  max-width: 1120px;
+  margin: 0 auto;
+  overflow: hidden;
+}
+.page-grid * { min-width: 0; }
+
+/* Focus accessibility */
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Typography & Briefing elements */
+h1, h2, h3, h4 {
+  font-family: var(--font-headline);
+  font-weight: 600;
+  letter-spacing: var(--heading-tracking);
+  color: var(--on-surface);
+  margin: 0;
+}
+
+h1.title {
+  font-size: var(--display-size);
+  line-height: 1.08;
+  max-width: 22ch;
+}
+
+h2.section-title {
+  font-size: var(--headline-size);
+  line-height: 1.15;
+  max-width: 32ch;
+}
+
+h3.card-title {
+  font-size: var(--subhead-size);
+  line-height: 1.22;
+}
+
+p {
+  margin: 0;
+  max-width: 65ch;
+}
+
+.standfirst {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+  line-height: 1.45;
+  color: var(--secondary);
+  margin-top: var(--space-sm);
+  max-width: 58ch;
+}
+
+.dossier-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  border-bottom: var(--section-rule);
+  padding-bottom: var(--space-sm);
+  margin-bottom: var(--space-md);
+}
+
+.dossier-bar-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.dossier-pill {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.6875rem;
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  padding: 0.22rem 0.55rem;
+  border-radius: var(--badge-radius);
+  display: inline-block;
+}
+
+.dossier-meta {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-weight: 500;
+  color: var(--on-surface-variant);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.index-num {
+  font-family: var(--font-label);
+  font-weight: 600;
+  font-size: var(--label-size);
+  color: var(--secondary);
+  letter-spacing: 0.04em;
+}
+
+.figure-card {
+  background: var(--surface-container-low);
+  border: var(--card-border);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-lg);
+  display: grid;
+  gap: var(--space-md);
+}
+
+.figure-card .value {
+  font-family: var(--font-headline);
+  font-weight: 600;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-size: clamp(1.75rem, 1.35rem + 1.4vw, 2.5rem);
+  line-height: 1.05;
+  color: var(--on-surface);
+}
+
+.aside-box {
+  background: var(--surface-container);
+  border-top: var(--section-rule);
+  padding: var(--space-md) var(--space-lg);
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.aside-label {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--tertiary);
+}
+
+.prose-stack {
+  display: grid;
+  gap: var(--space-md);
+}
+
+.section-block {
+  display: grid;
+  gap: var(--space-lg);
+  padding-top: var(--space-md);
+}
+
+/* Quick Nav Anchor Strip */
+.dossier-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  border-top: var(--card-border);
+  border-bottom: var(--card-border);
+  padding: var(--space-sm) 0;
+}
+
+.nav-jump {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  color: var(--secondary);
+  text-decoration: none;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--rounded);
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+}
+.nav-jump:hover {
+  background-color: var(--surface-container);
+  color: var(--on-surface);
+}
+
+/* KPI Strip */
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+
+.kpi-tile {
+  background: var(--surface-container-low);
+  border: var(--card-border);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-md) var(--space-lg);
+  display: grid;
+  gap: var(--space-xs);
+  align-content: start;
+}
+
+.kpi-caption {
+  font-size: 0.9rem;
+  color: var(--on-surface-variant);
+  line-height: 1.4;
+}
+
+/* Two-column editorial splits */
+.split-asymmetric {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: var(--space-lg);
+  align-items: start;
+}
+
+.split-equal {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-lg);
+  align-items: start;
+}
+
+/* Tag chips */
+.tag-chip {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-label);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background: var(--tag-bg);
+  color: var(--tertiary);
+  padding: 0.2rem 0.5rem;
+  border-radius: var(--rounded);
+}
+
+.tag-chip--petrol {
+  background: var(--info-soft);
+  color: var(--secondary);
+}
+
+.tag-chip--pine {
+  background: var(--positive-soft);
+  color: var(--positive);
+}
+
+.tag-chip--brick {
+  background: var(--error-soft);
+  color: var(--error);
+}
+
+/* Buttons */
+.btn {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border-radius: var(--rounded);
+  border: 1px solid transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  transition: background-color var(--dur-micro) var(--ease-out),
+              color var(--dur-micro) var(--ease-out),
+              box-shadow var(--dur-micro) var(--ease-out),
+              transform var(--dur-micro) var(--ease-out);
+}
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: var(--on-primary);
+  border-color: var(--primary);
+}
+.btn-primary:hover {
+  background: var(--secondary);
+  border-color: var(--secondary);
+}
+
+.btn-secondary {
+  background: var(--surface-container-low);
+  color: var(--on-surface);
+  border: 1px solid var(--border-secondary);
+}
+.btn-secondary:hover {
+  background: var(--surface-container);
+}
+
+.btn-secondary[aria-pressed="true"],
+.btn-tab[aria-pressed="true"] {
+  background: var(--primary);
+  color: var(--on-primary);
+  border-color: var(--primary);
+}
+
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  align-items: center;
+}
+
+/* Form controls */
+.form-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto;
+  gap: var(--space-sm);
+  align-items: end;
+}
+
+.field-group {
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.field-label {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--on-surface);
+}
+
+.field-input, .field-select {
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  color: var(--on-surface);
+  background: var(--surface-container-low);
+  border: 1px solid var(--border-secondary);
+  border-radius: var(--rounded);
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  width: 100%;
+}
+
+.field-select {
+  padding-right: 2rem;
+}
+
+.field-input:focus, .field-select:focus {
+  border-color: var(--secondary);
+}
+
+.inline-feedback {
+  font-size: 0.875rem;
+  min-height: 1.25rem;
+  color: var(--on-surface-variant);
+}
+.inline-feedback--ok { color: var(--positive); font-weight: 600; }
+.inline-feedback--err { color: var(--error); font-weight: 600; }
+
+/* Section 1: 12 Questions Explorer */
+.q12-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: var(--space-lg);
+  align-items: start;
+}
+
+.q12-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-xs);
+}
+
+.q12-item {
+  text-align: left;
+  background: var(--surface-container-low);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--rounded);
+  padding: var(--space-sm) var(--space-md);
+  min-height: 48px;
+  cursor: pointer;
+  display: grid;
+  gap: 2px;
+  align-content: center;
+  transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+}
+.q12-item:hover {
+  background: var(--surface-container);
+}
+.q12-item[aria-selected="true"] {
+  background: var(--info-soft);
+  box-shadow: inset 3px 0 0 var(--secondary);
+}
+.q12-item-q {
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--on-surface);
+}
+.q12-item-part {
+  font-family: var(--font-label);
+  font-size: 0.72rem;
+  color: var(--secondary);
+  text-transform: uppercase;
+}
+
+.q12-inspector {
+  background: var(--surface-container);
+  border-top: var(--section-rule);
+  padding: var(--space-lg);
+  display: grid;
+  gap: var(--space-sm);
+}
+
+/* Section 2: DAFO Matrix */
+.dafo-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: var(--space-lg);
+  align-items: start;
+}
+
+.dafo-matrix {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+
+.dafo-quadrant {
+  background: var(--background);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--rounded);
+  padding: var(--space-md);
+  display: grid;
+  gap: var(--space-sm);
+  align-content: start;
+  transition: background-color var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+}
+
+.dafo-quadrant.is-highlighted {
+  background: var(--gold-soft);
+  box-shadow: inset 0 0 0 2px var(--secondary);
+}
+
+.dafo-quadrant-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-xs);
+  border-bottom: 1px solid var(--outline-variant);
+  padding-bottom: var(--space-xs);
+}
+
+.dafo-quadrant-title {
+  font-family: var(--font-headline);
+  font-weight: 600;
+  font-size: 1.05rem;
+}
+
+.dafo-list {
+  margin: 0;
+  padding-left: 1.15rem;
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.9375rem;
+}
+
+.dafo-custom-tag {
+  font-family: var(--font-label);
+  font-size: 0.68rem;
+  color: var(--secondary);
+  text-transform: uppercase;
+  margin-left: var(--space-xs);
+}
+
+.strategy-panel {
+  display: grid;
+  gap: var(--space-md);
+}
+
+.strategy-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-xs);
+}
+
+.strategy-btn {
+  text-align: left;
+  background: var(--surface-container-low);
+  border: 1px solid var(--border-secondary);
+  border-radius: var(--rounded);
+  padding: var(--space-sm) var(--space-md);
+  min-height: 54px;
+  cursor: pointer;
+  display: grid;
+  gap: 2px;
+  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+}
+.strategy-btn:hover {
+  background: var(--surface-container);
+}
+.strategy-btn[aria-pressed="true"] {
+  background: var(--secondary);
+  color: var(--on-primary);
+  border-color: var(--secondary);
+}
+.strategy-btn[aria-pressed="true"] .strategy-pair {
+  color: var(--primary-container);
+}
+.strategy-name {
+  font-weight: 700;
+  font-size: 0.875rem;
+}
+.strategy-pair {
+  font-family: var(--font-label);
+  font-size: 0.72rem;
+  color: var(--on-surface-variant);
+}
+
+/* Section 3: Ishikawa Diagram */
+.ishikawa-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+  gap: var(--space-lg);
+  align-items: start;
+}
+
+.svg-stage {
+  min-height: 330px;
+  background: var(--background);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--rounded);
+  padding: var(--space-sm);
+  display: grid;
+  align-items: center;
+}
+
+.svg-stage svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.ishikawa-rib-btn {
+  cursor: pointer;
+}
+.ishikawa-rib-btn:focus-visible rect {
+  stroke: var(--focus);
+  stroke-width: 2.5;
+}
+
+/* Section 4: Tree & Matrix + Pip Wilson */
+.tree-matrix-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-lg);
+  align-items: start;
+}
+
+.tree-node-btn {
+  width: 100%;
+  text-align: left;
+  background: var(--background);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--rounded);
+  padding: var(--space-sm) var(--space-md);
+  min-height: 44px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+}
+.tree-node-btn:hover {
+  background: var(--surface-container);
+}
+.tree-node-btn.is-active {
+  background: var(--info-soft);
+  box-shadow: inset 4px 0 0 var(--secondary);
+}
+
+.tree-level {
+  display: grid;
+  gap: var(--space-xs);
+  padding-left: var(--space-md);
+  border-left: 2px solid var(--outline-variant);
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface-container-low);
+  font-size: 0.9375rem;
+}
+.data-table th {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--on-surface-variant);
+  text-align: left;
+  padding: var(--space-sm) var(--space-sm);
+  border-bottom: var(--section-rule);
+}
+.data-table td {
+  padding: var(--space-sm) var(--space-sm);
+  border-bottom: 1px solid var(--outline-variant);
+  vertical-align: top;
+}
+.data-table tr.is-row-highlighted {
+  background: var(--gold-soft);
+}
+.num-cell {
+  font-family: var(--font-label);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Pip Wilson Tree interactive */
+.pip-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: var(--space-lg);
+  align-items: center;
+}
+
+/* Section 5: Gantt + PERT Simulator */
+.sim-controls-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+
+.sim-param-box {
+  background: var(--background);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--rounded);
+  padding: var(--space-md);
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.slider-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 74px;
+  gap: var(--space-sm);
+  align-items: center;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--secondary);
+  min-height: 36px;
+}
+
+.gantt-chart {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.gantt-row {
+  display: grid;
+  grid-template-columns: minmax(170px, 0.36fr) minmax(0, 0.64fr);
+  gap: var(--space-sm);
+  align-items: center;
+}
+
+.gantt-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.gantt-track {
+  position: relative;
+  height: 30px;
+  background: var(--surface-container);
+  border-radius: var(--rounded);
+  overflow: hidden;
+}
+
+.gantt-bar {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  border-radius: var(--badge-radius);
+  background: var(--data-1);
+  color: var(--on-primary);
+  font-family: var(--font-label);
+  font-size: 0.72rem;
+  display: flex;
+  align-items: center;
+  padding: 0 0.45rem;
+  white-space: nowrap;
+  transition: left var(--dur-short) var(--ease-out), width var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+}
+.gantt-bar.is-critical {
+  background: var(--data-4);
+}
+
+.umt-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-xs);
+}
+
+.umt-pill {
+  background: var(--info-soft);
+  border-left: 3px solid var(--secondary);
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--rounded);
+  font-size: 0.82rem;
+}
+
+/* Section 6: Quiz / Compass */
+.quiz-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+
+.quiz-option {
+  text-align: left;
+  background: var(--surface-container-low);
+  border: 1px solid var(--border-secondary);
+  border-radius: var(--rounded);
+  padding: var(--space-md);
+  min-height: 52px;
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--on-surface);
+  transition: background-color var(--dur-micro) var(--ease-out);
+}
+.quiz-option:hover {
+  background: var(--surface-container);
+}
+.quiz-option.is-correct {
+  background: var(--positive-soft);
+  box-shadow: inset 4px 0 0 var(--positive);
+}
+.quiz-option.is-wrong {
+  background: var(--error-soft);
+  box-shadow: inset 4px 0 0 var(--error);
+}
+
+/* Footer */
+.source-footer {
+  border-top: var(--section-rule);
+  padding-top: var(--space-lg);
+  display: grid;
+  gap: var(--space-xs);
+  color: var(--on-surface-variant);
+  font-size: 0.875rem;
+}
+
+/* Container queries for component cards */
+.card-wrapper { container-type: inline-size; }
+
+@media (max-width: 860px) {
+  .q12-grid,
+  .dafo-layout,
+  .ishikawa-wrap,
+  .tree-matrix-grid,
+  .pip-grid,
+  .split-asymmetric,
+  .split-equal {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .page-grid {
+    padding: var(--space-md);
+    gap: var(--space-lg);
+  }
+  .kpi-strip,
+  .q12-list,
+  .dafo-matrix,
+  .strategy-grid,
+  .sim-controls-grid,
+  .umt-strip,
+  .quiz-options,
+  .form-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .gantt-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-xs);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<main class="page-grid">
+
+  <!-- OPENING DOSSIER HEADER -->
+  <header>
+    <div class="dossier-bar">
+      <div class="dossier-bar-left">
+        <span class="dossier-pill">Dossier Metodológico</span>
+        <span class="dossier-meta">CFGS · Metodología de la Intervención Social</span>
+      </div>
+      <span class="dossier-meta">Lectura guiada e interactiva</span>
+    </div>
+
+    <h1 class="title">Del diagnóstico inicial a la decisión compartida</h1>
+    <p class="standfirst">
+      Guía operativa sobre cuándo y cómo aplicar las herramientas de análisis de la realidad, toma de decisiones participativas y programación temporal en proyectos de intervención social.
+    </p>
+
+    <nav class="dossier-nav" aria-label="Índice del dossier">
+      <a class="nav-jump" href="#sec-realidad"><span class="index-num">01</span> Realidad y 12 preguntas</a>
+      <a class="nav-jump" href="#sec-dafo"><span class="index-num">02</span> Análisis DAFO</a>
+      <a class="nav-jump" href="#sec-ishikawa"><span class="index-num">03</span> Ishikawa</a>
+      <a class="nav-jump" href="#sec-arbol"><span class="index-num">04</span> Árbol, matriz y logros</a>
+      <a class="nav-jump" href="#sec-programacion"><span class="index-num">05</span> Gantt, PERT e hitos</a>
+      <a class="nav-jump" href="#sec-brujula"><span class="index-num">06</span> Brújula de casos</a>
+    </nav>
+  </header>
+
+  <!-- HEADLINE FIGURES -->
+  <section class="kpi-strip" aria-label="Claves estructurales del temario">
+    <article class="kpi-tile">
+      <span class="index-num">01 · MOMENTO DE USO</span>
+      <div class="value">2 fases</div>
+      <p class="kpi-caption">Diagnóstico previo con fuentes primarias/secundarias y ajuste continuo durante la ejecución.</p>
+    </article>
+    <article class="kpi-tile">
+      <span class="index-num">02 · ARQUITECTURA</span>
+      <div class="value">12 preguntas</div>
+      <p class="kpi-caption">Cada cuestión sobre la transformación social da lugar a un epígrafe concreto del proyecto.</p>
+    </article>
+    <article class="kpi-tile">
+      <span class="index-num">03 · CAJA DE HERRAMIENTAS</span>
+      <div class="value">6 técnicas</div>
+      <p class="kpi-caption">DAFO, Ishikawa, árbol, matriz, Gantt y PERT/hitos para decidir, priorizar y temporizar.</p>
+    </article>
+  </section>
+
+  <!-- SECCIÓN 01: EL ANÁLISIS DE LA REALIDAD Y LAS 12 PREGUNTAS -->
+  <section id="sec-realidad" class="section-block">
+    <div>
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">01 · Marco de análisis</span>
+          <span class="dossier-meta">Antes y durante la intervención</span>
+        </div>
+        <span class="index-num">SECCIÓN 01</span>
+      </div>
+      <h2 class="section-title">No todas las herramientas se usan al principio: analizar sirve también para reorientar</h2>
+    </div>
+
+    <div class="split-equal">
+      <article class="figure-card">
+        <div class="dossier-bar-left">
+          <span class="tag-chip tag-chip--petrol">Momento 1 · Antes de iniciar</span>
+        </div>
+        <h3 class="card-title">Análisis de necesidades y primer diagnóstico</h3>
+        <p>
+          Antes de diseñar actividades es imprescindible contar con información fiable sobre la realidad que se pretende abordar, detectar problemas y establecer prioridades:
+        </p>
+        <ul class="dafo-list">
+          <li><strong>Fuentes secundarias:</strong> informes, estadísticas, estudios previos, planes institucionales y memorias de entidades.</li>
+          <li><strong>Fuentes primarias:</strong> encuestas y cuestionarios, escalas de estimación o apreciación, observación directa y entrevistas (más o menos estructuradas).</li>
+        </ul>
+      </article>
+
+      <article class="figure-card">
+        <div class="dossier-bar-left">
+          <span class="tag-chip">Momento 2 · Durante el desarrollo</span>
+        </div>
+        <h3 class="card-title">Toma de decisiones, ajuste y participación</h3>
+        <p>
+          Una vez recogida la información inicial o con el proyecto en marcha, hace falta profundizar junto a la población destinataria para acotar, reformular y mejorar la implementación:
+        </p>
+        <ul class="dafo-list">
+          <li><strong>Finalidad operativa:</strong> tomar decisiones fundamentadas, ajustar objetivos, detectar dificultades y evitar tiempos muertos o duplicidades.</li>
+          <li><strong>Herramientas clave:</strong> análisis DAFO, diagrama de Ishikawa, diagramas de árbol y matriciales, círculos de diálogo, dinámicas participativas y programación (Gantt, PERT, hitos).</li>
+        </ul>
+      </article>
+    </div>
+
+    <aside class="aside-box">
+      <span class="aside-label">Recordatorio metodológico</span>
+      <p>
+        Estas herramientas cumplen una doble función: <strong>evaluar el propio diseño del proyecto</strong> (comprobando si responde de verdad a las necesidades detectadas) y <strong>dar soporte a metodologías participativas</strong> que faciliten la toma de decisiones colectivas y el diagnóstico compartido con la comunidad.
+      </p>
+    </aside>
+
+    <!-- INTERACTIVO 1: LAS 12 PREGUNTAS -->
+    <div class="figure-card">
+      <div>
+        <span class="index-num">EXPLORADOR INTERACTIVO · 01</span>
+        <h3 class="card-title">Las 12 preguntas que estructuran el documento del proyecto</h3>
+        <p class="kpi-caption">
+          La naturaleza transformadora de la intervención social permite construir el proyecto respondiendo a doce cuestiones clave. Selecciona cualquier pregunta para inspeccionar el apartado técnico que resuelve.
+        </p>
+      </div>
+
+      <div class="btn-row" role="group" aria-label="Filtrar preguntas por bloque">
+        <button type="button" class="btn btn-secondary btn-tab" id="q12-filter-all" aria-pressed="true" onclick="filterQ12('all')">Todas (12)</button>
+        <button type="button" class="btn btn-secondary btn-tab" id="q12-filter-base" aria-pressed="false" onclick="filterQ12('base')">Sentido y base</button>
+        <button type="button" class="btn btn-secondary btn-tab" id="q12-filter-operativo" aria-pressed="false" onclick="filterQ12('operativo')">Diseño operativo</button>
+        <button type="button" class="btn btn-secondary btn-tab" id="q12-filter-recursos" aria-pressed="false" onclick="filterQ12('recursos')">Recursos y cierre</button>
+      </div>
+
+      <div class="q12-grid">
+        <div class="q12-list" id="q12-list" role="listbox" aria-label="Listado de las doce preguntas del proyecto"></div>
+        <div class="q12-inspector" id="q12-inspector" aria-live="polite">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 02: ANÁLISIS DAFO -->
+  <section id="sec-dafo" class="section-block">
+    <div>
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">02 · Análisis estratégico</span>
+          <span class="dossier-meta">Factores internos y externos</span>
+        </div>
+        <span class="index-num">SECCIÓN 02</span>
+      </div>
+      <h2 class="section-title">El análisis DAFO no acaba en la matriz: su sentido está en cruzar estrategias de acción</h2>
+    </div>
+
+    <div class="prose-stack">
+      <p>
+        Atribuido a Albert Humphrey en la Universidad de Stanford (décadas de 1960 y 1970), el análisis DAFO combina en una misma fotografía los <strong>factores internos</strong> del grupo o institución sobre el que se interviene (<strong>Fortalezas</strong> funcionales y <strong>Debilidades</strong> que generan vulnerabilidad) con los <strong>factores externos</strong> del contexto social (<strong>Oportunidades</strong> favorables que deben hacerse visibles y <strong>Amenazas</strong> del entorno difíciles de controlar).
+      </p>
+      <p>
+        En intervención social resulta fundamental elaborarlo en <strong>equipos multidisciplinares o de forma participativa con la población</strong>: así se compensan las subjetividades individuales, se clasifica cada factor en su categoría exacta y se evita olvidar variables decisivas.
+      </p>
+    </div>
+
+    <!-- INTERACTIVO 2: MATRIZ DAFO + ESTRATEGIAS -->
+    <div class="figure-card">
+      <div class="dossier-bar-left" style="justify-content: space-between; width: 100%;">
+        <div>
+          <span class="index-num">CASO APLICADO · PROYECTO CON JÓVENES</span>
+          <h3 class="card-title">Matriz DAFO interactiva y generador de estrategias cruzadas</h3>
+        </div>
+        <span class="tag-chip tag-chip--petrol">Uso participativo y técnico</span>
+      </div>
+
+      <div class="dafo-layout">
+        <!-- 2x2 Matrix -->
+        <div class="dafo-matrix" aria-label="Matriz DAFO del proyecto con jóvenes">
+          <article class="dafo-quadrant" id="dafo-q-F">
+            <div class="dafo-quadrant-header">
+              <h4 class="dafo-quadrant-title">Fortalezas (F)</h4>
+              <span class="tag-chip tag-chip--pine">Interno · +</span>
+            </div>
+            <ul class="dafo-list" id="dafo-list-F"></ul>
+          </article>
+
+          <article class="dafo-quadrant" id="dafo-q-D">
+            <div class="dafo-quadrant-header">
+              <h4 class="dafo-quadrant-title">Debilidades (D)</h4>
+              <span class="tag-chip tag-chip--brick">Interno · −</span>
+            </div>
+            <ul class="dafo-list" id="dafo-list-D"></ul>
+          </article>
+
+          <article class="dafo-quadrant" id="dafo-q-O">
+            <div class="dafo-quadrant-header">
+              <h4 class="dafo-quadrant-title">Oportunidades (O)</h4>
+              <span class="tag-chip tag-chip--petrol">Externo · +</span>
+            </div>
+            <ul class="dafo-list" id="dafo-list-O"></ul>
+          </article>
+
+          <article class="dafo-quadrant" id="dafo-q-A">
+            <div class="dafo-quadrant-header">
+              <h4 class="dafo-quadrant-title">Amenazas (A)</h4>
+              <span class="tag-chip">Externo · −</span>
+            </div>
+            <ul class="dafo-list" id="dafo-list-A"></ul>
+          </article>
+        </div>
+
+        <!-- Strategy Crossings -->
+        <div class="strategy-panel">
+          <div>
+            <span class="aside-label">Paso operativo: cruza dos cuadrantes</span>
+            <p class="kpi-caption">Pulsa una estrategia para resaltar los cuadrantes que combina y ver la decisión derivada para el proyecto juvenil.</p>
+          </div>
+
+          <div class="strategy-grid" role="group" aria-label="Estrategias derivadas del DAFO">
+            <button type="button" class="strategy-btn" id="strat-btn-FO" aria-pressed="true" onclick="selectDafoStrategy('FO')">
+              <span class="strategy-name">Ofensiva / Crecimiento</span>
+              <span class="strategy-pair">Fortalezas + Oportunidades</span>
+            </button>
+            <button type="button" class="strategy-btn" id="strat-btn-FA" aria-pressed="false" onclick="selectDafoStrategy('FA')">
+              <span class="strategy-name">Defensiva / Reactiva</span>
+              <span class="strategy-pair">Fortalezas + Amenazas</span>
+            </button>
+            <button type="button" class="strategy-btn" id="strat-btn-DO" aria-pressed="false" onclick="selectDafoStrategy('DO')">
+              <span class="strategy-name">Adaptativa / Reorientación</span>
+              <span class="strategy-pair">Debilidades + Oportunidades</span>
+            </button>
+            <button type="button" class="strategy-btn" id="strat-btn-DA" aria-pressed="false" onclick="selectDafoStrategy('DA')">
+              <span class="strategy-name">Supervivencia</span>
+              <span class="strategy-pair">Debilidades + Amenazas</span>
+            </button>
+          </div>
+
+          <div class="aside-box" id="dafo-strategy-detail" aria-live="polite">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Add custom factor to DAFO -->
+      <div class="aside-box">
+        <span class="aside-label">Práctica de clasificación en el equipo</span>
+        <div class="form-row">
+          <div class="field-group">
+            <label class="field-label" for="dafo-new-text">Nuevo factor detectado en el diagnóstico</label>
+            <input type="text" id="dafo-new-text" class="field-input" placeholder="Ej.: Reducción de horario del transporte nocturno">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="dafo-new-quadrant">Categoría DAFO</label>
+            <select id="dafo-new-quadrant" class="field-select">
+              <option value="F">Fortaleza (Interno +)</option>
+              <option value="D">Debilidad (Interno −)</option>
+              <option value="O">Oportunidad (Externo +)</option>
+              <option value="A">Amenaza (Externo −)</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="addDafoFactor()">Añadir a la matriz</button>
+        </div>
+        <div class="btn-row" style="justify-content: space-between;">
+          <span class="inline-feedback" id="dafo-form-feedback" aria-live="polite"></span>
+          <button type="button" class="btn btn-secondary" id="dafo-reset-btn" onclick="resetCustomDafo(this)">Restaurar factores base</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 03: DIAGRAMA DE ISHIKAWA -->
+  <section id="sec-ishikawa" class="section-block">
+    <div>
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">03 · Causa y efecto</span>
+          <span class="dossier-meta">Espina de pez · Kaoru Ishikawa (1943)</span>
+        </div>
+        <span class="index-num">SECCIÓN 03</span>
+      </div>
+      <h2 class="section-title">El diagrama de Ishikawa ordena las causas profundas antes de actuar</h2>
+    </div>
+
+    <div class="prose-stack">
+      <p>
+        Concebido en 1943 por el ingeniero japonés Kaoru Ishikawa en el ámbito industrial, el diagrama de espina de pez permite representar de forma intuitiva las relaciones de causalidad entre múltiples factores y un problema concreto. En la <strong>cabeza del pez</strong> se sitúa el efecto o problema; a lo largo de la <strong>columna vertebral</strong> desembocan las <strong>espinas</strong> (causas principales y subcausas). Las causas más determinantes suelen colocarse más próximas a la cabeza.
+      </p>
+      <p>
+        Es fundamental tener presentes sus <strong>dos limitaciones metodológicas</strong>: primero, no sirve para descubrir cuál es el problema principal en una fase muy temprana (exige un diagnóstico previo acurado); segundo, comprender la casuística <strong>no resuelve el problema por sí solo</strong>, por lo que debe acompañarse siempre de otras técnicas de programación y actuación.
+      </p>
+    </div>
+
+    <!-- INTERACTIVO 3: DIAGRAMA DE ISHIKAWA SVG -->
+    <div class="figure-card">
+      <div>
+        <span class="index-num">CASO APLICADO · DIAGNÓSTICO PARTICIPATIVO</span>
+        <h3 class="card-title">Espina de pez: Baja participación de mujeres en un proyecto</h3>
+        <p class="kpi-caption">
+          Selecciona cualquier espina causal en el gráfico o en los selectores inferiores para examinar las causas identificadas en el temario y su lectura participativa.
+        </p>
+      </div>
+
+      <div class="ishikawa-wrap">
+        <div class="svg-stage">
+          <svg viewBox="0 0 700 320" role="img" aria-label="Diagrama de Ishikawa sobre la baja participación de mujeres en un proyecto">
+            <!-- Backbone -->
+            <line x1="40" y1="160" x2="500" y2="160" stroke="var(--outline)" stroke-width="3"/>
+            <polygon points="500,153 516,160 500,167" fill="var(--outline)"/>
+
+            <!-- Fish Head (Problem) -->
+            <rect x="518" y="108" width="166" height="104" rx="6" fill="var(--primary)" stroke="var(--outline)" stroke-width="1.5"/>
+            <text x="601" y="138" text-anchor="middle" fill="var(--primary-container)" font-family="var(--font-label)" font-size="10" font-weight="600">PROBLEMA / EFECTO</text>
+            <text x="601" y="160" text-anchor="middle" fill="var(--on-primary)" font-family="var(--font-headline)" font-size="14" font-weight="600">Baja participación</text>
+            <text x="601" y="179" text-anchor="middle" fill="var(--on-primary)" font-family="var(--font-headline)" font-size="14" font-weight="600">de mujeres en</text>
+            <text x="601" y="198" text-anchor="middle" fill="var(--on-primary)" font-family="var(--font-headline)" font-size="14" font-weight="600">el proyecto</text>
+
+            <!-- Top Spine 1: Conciliación y tiempos (closest to head = highest weight) -->
+            <g class="ishikawa-rib-btn" id="rib-conciliacion" tabindex="0" role="button" aria-label="Espina Conciliación y tiempos" onclick="selectIshikawaRib('conciliacion')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectIshikawaRib('conciliacion');}">
+              <line x1="350" y1="54" x2="430" y2="160" stroke="var(--data-4)" stroke-width="2.5"/>
+              <line x1="255" y1="86" x2="374" y2="86" stroke="var(--data-4)" stroke-width="1.5"/>
+              <line x1="275" y1="118" x2="398" y2="118" stroke="var(--data-4)" stroke-width="1.5"/>
+              <rect x="278" y="16" width="166" height="36" rx="4" fill="var(--surface-container-low)" stroke="var(--data-4)" stroke-width="1.5" id="rib-box-conciliacion"/>
+              <text x="361" y="38" text-anchor="middle" fill="var(--on-surface)" font-family="var(--font-body)" font-size="12" font-weight="700">Conciliación y tiempos</text>
+              <text x="250" y="83" text-anchor="end" fill="var(--on-surface-variant)" font-family="var(--font-body)" font-size="11">Horarios incompatibles</text>
+              <text x="270" y="115" text-anchor="end" fill="var(--on-surface-variant)" font-family="var(--font-body)" font-size="11">Sin servicios conciliación</text>
+            </g>
+
+            <!-- Top Spine 2: Comunicación -->
+            <g class="ishikawa-rib-btn" id="rib-comunicacion" tabindex="0" role="button" aria-label="Espina Barreras comunicativas" onclick="selectIshikawaRib('comunicacion')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectIshikawaRib('comunicacion');}">
+              <line x1="125" y1="54" x2="205" y2="160" stroke="var(--data-1)" stroke-width="2.5"/>
+              <line x1="48" y1="98" x2="158" y2="98" stroke="var(--data-1)" stroke-width="1.5"/>
+              <rect x="44" y="16" width="166" height="36" rx="4" fill="var(--surface-container-low)" stroke="var(--data-1)" stroke-width="1.5" id="rib-box-comunicacion"/>
+              <text x="127" y="38" text-anchor="middle" fill="var(--on-surface)" font-family="var(--font-body)" font-size="12" font-weight="700">Comunicación</text>
+              <text x="102" y="115" text-anchor="middle" fill="var(--on-surface-variant)" font-family="var(--font-body)" font-size="11">Barreras comunicativas</text>
+            </g>
+
+            <!-- Bottom Spine 1: Relación con la entidad -->
+            <g class="ishikawa-rib-btn" id="rib-entidad" tabindex="0" role="button" aria-label="Espina Relación y confianza" onclick="selectIshikawaRib('entidad')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectIshikawaRib('entidad');}">
+              <line x1="350" y1="266" x2="430" y2="160" stroke="var(--data-2)" stroke-width="2.5"/>
+              <line x1="255" y1="226" x2="380" y2="226" stroke="var(--data-2)" stroke-width="1.5"/>
+              <rect x="278" y="268" width="166" height="36" rx="4" fill="var(--surface-container-low)" stroke="var(--data-2)" stroke-width="1.5" id="rib-box-entidad"/>
+              <text x="361" y="290" text-anchor="middle" fill="var(--on-surface)" font-family="var(--font-body)" font-size="12" font-weight="700">Vínculo institucional</text>
+              <text x="250" y="229" text-anchor="end" fill="var(--on-surface-variant)" font-family="var(--font-body)" font-size="11">Desconfianza hacia entidad</text>
+            </g>
+
+            <!-- Bottom Spine 2: Espacios y acceso -->
+            <g class="ishikawa-rib-btn" id="rib-espacios" tabindex="0" role="button" aria-label="Espina Espacios y accesibilidad" onclick="selectIshikawaRib('espacios')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectIshikawaRib('espacios');}">
+              <line x1="125" y1="266" x2="205" y2="160" stroke="var(--data-3)" stroke-width="2.5"/>
+              <line x1="48" y1="226" x2="155" y2="226" stroke="var(--data-3)" stroke-width="1.5"/>
+              <rect x="44" y="268" width="166" height="36" rx="4" fill="var(--surface-container-low)" stroke="var(--data-3)" stroke-width="1.5" id="rib-box-espacios"/>
+              <text x="127" y="290" text-anchor="middle" fill="var(--on-surface)" font-family="var(--font-body)" font-size="12" font-weight="700">Entorno y acceso</text>
+              <text x="102" y="216" text-anchor="middle" fill="var(--on-surface-variant)" font-family="var(--font-body)" font-size="11">Espacios poco accesibles</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="prose-stack">
+          <div class="btn-row" role="group" aria-label="Seleccionar espina causal">
+            <button type="button" class="btn btn-secondary btn-tab" id="ish-btn-conciliacion" aria-pressed="true" onclick="selectIshikawaRib('conciliacion')">Conciliación</button>
+            <button type="button" class="btn btn-secondary btn-tab" id="ish-btn-entidad" aria-pressed="false" onclick="selectIshikawaRib('entidad')">Entidad</button>
+            <button type="button" class="btn btn-secondary btn-tab" id="ish-btn-comunicacion" aria-pressed="false" onclick="selectIshikawaRib('comunicacion')">Comunicación</button>
+            <button type="button" class="btn btn-secondary btn-tab" id="ish-btn-espacios" aria-pressed="false" onclick="selectIshikawaRib('espacios')">Espacios</button>
+          </div>
+
+          <div class="aside-box" id="ishikawa-detail" aria-live="polite">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 04: DIAGRAMA DE ÁRBOL, MATRICIAL Y ÁRBOL DE LOS LOGROS -->
+  <section id="sec-arbol" class="section-block">
+    <div>
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">04 · Coherencia y autoevaluación</span>
+          <span class="dossier-meta">Jerarquía, matrices y dinámicas visuales</span>
+        </div>
+        <span class="index-num">SECCIÓN 04</span>
+      </div>
+      <h2 class="section-title">Del problema a la acción medible: encadenar árbol y matriz sin fisuras</h2>
+    </div>
+
+    <div class="prose-stack">
+      <p>
+        Mientras el <strong>diagrama de árbol</strong> organiza la información de forma jerárquica (horizontal o vertical) para transformar problemas en objetivos y estructurar resultados y acciones, el <strong>diagrama matricial</strong> cruza esos elementos en tablas para priorizar actuaciones y verificar la <strong>coherencia interna</strong> del proyecto entre lo que se pretende lograr, lo que se hace y cómo se evalúa.
+      </p>
+    </div>
+
+    <!-- INTERACTIVO 4A: ÁRBOL <-> MATRIZ -->
+    <div class="figure-card">
+      <div>
+        <span class="index-num">TRAZADOR ÁRBOL ↔ MATRIZ · PERSONAS MAYORES</span>
+        <h3 class="card-title">Comprueba la coherencia entre necesidad, objetivo, actividad e indicador</h3>
+        <p class="kpi-caption">
+          Pulsa cualquier objetivo específico o acción del árbol para resaltar su correspondencia exacta en la matriz de evaluación.
+        </p>
+      </div>
+
+      <div class="tree-matrix-grid">
+        <!-- Tree -->
+        <div class="prose-stack" aria-label="Diagrama de árbol jerárquico">
+          <button type="button" class="tree-node-btn is-active" id="tree-node-all" onclick="selectTreeBranch('all')">
+            <span><strong>Problema:</strong> Aislamiento social de personas mayores</span>
+            <span class="tag-chip tag-chip--brick">Raíz</span>
+          </button>
+
+          <div class="tree-level">
+            <button type="button" class="tree-node-btn" id="tree-node-gen" onclick="selectTreeBranch('all')">
+              <span><strong>Objetivo general:</strong> Favorecer la participación social</span>
+              <span class="tag-chip tag-chip--petrol">Meta</span>
+            </button>
+
+            <div class="tree-level">
+              <button type="button" class="tree-node-btn" id="tree-node-part" onclick="selectTreeBranch('part')">
+                <span><strong>Obj. específico 1:</strong> Crear espacios de encuentro · <em>Talleres semanales</em></span>
+                <span class="tag-chip tag-chip--pine">Rama A</span>
+              </button>
+              <button type="button" class="tree-node-btn" id="tree-node-auto" onclick="selectTreeBranch('auto')">
+                <span><strong>Obj. específico 2:</strong> Mejorar comunicación y autonomía · <em>Actividades y salidas comunitarias</em></span>
+                <span class="tag-chip">Rama B</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Matrix -->
+        <div class="prose-stack">
+          <table class="data-table" aria-label="Matriz de coherencia del proyecto">
+            <thead>
+              <tr>
+                <th scope="col">Objetivo específico</th>
+                <th scope="col">Actividad</th>
+                <th scope="col">Indicador</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr id="matrix-row-part" class="is-row-highlighted">
+                <td><strong>Fomentar participación</strong><br><span class="kpi-caption">Crear espacios de encuentro</span></td>
+                <td>Taller semanal</td>
+                <td class="num-cell">N.º de asistentes</td>
+              </tr>
+              <tr id="matrix-row-auto" class="is-row-highlighted">
+                <td><strong>Mejorar autonomía</strong><br><span class="kpi-caption">Mejorar la comunicación comunitaria</span></td>
+                <td>Salidas comunitarias</td>
+                <td class="num-cell">Nivel de implicación</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="aside-box" id="tree-coherence-note" aria-live="polite">
+            <span class="aside-label">Lectura de coherencia interna</span>
+            <p>Todas las ramas del árbol conectan un objetivo específico con al menos una actividad concreta y un indicador observable.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- INTERACTIVO 4B: ÁRBOL DE LOS LOGROS DE PIP WILSON -->
+    <div class="figure-card">
+      <div>
+        <span class="index-num">DINÁMICA PARTICIPATIVA · AUTOEVALUACIÓN VISUAL</span>
+        <h3 class="card-title">El árbol de los logros (Pip Wilson) y mapas emocionales</h3>
+        <p class="kpi-caption">
+          En el trabajo con grupos y colectivos, técnicas proyectivas como el árbol de Pip Wilson, los mapas de emociones o dibujar el propio árbol facilitan que cada persona exprese su estado sin barreras técnicas. Selecciona dónde te sitúas hoy y qué posición desearías alcanzar en un mes.
+        </p>
+      </div>
+
+      <div class="pip-grid">
+        <div class="svg-stage" style="min-height: 290px;">
+          <svg viewBox="0 0 380 280" role="img" aria-label="Representación esquemática del árbol de los logros con seis posiciones numeradas">
+            <!-- Ground -->
+            <line x1="20" y1="252" x2="360" y2="252" stroke="var(--outline-variant)" stroke-width="2"/>
+            <!-- Trunk & Canopy -->
+            <path d="M170,252 L175,155 L125,115 L138,104 L182,140 L185,82 L200,82 L203,140 L252,102 L264,114 L210,155 L215,252 Z" fill="var(--surface-container-high)" stroke="var(--outline)" stroke-width="1.5"/>
+            <ellipse cx="192" cy="86" rx="115" ry="62" fill="var(--positive-soft)" stroke="var(--data-3)" stroke-width="1.5" opacity="0.85"/>
+            <!-- Positions 1 to 6 -->
+            <g class="ishikawa-rib-btn" tabindex="0" role="button" aria-label="Posición 1 en la base" onclick="selectPipPosition(1)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectPipPosition(1);}">
+              <circle cx="88" cy="234" r="16" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1.5" id="pip-circle-1"/>
+              <text x="88" y="239" text-anchor="middle" font-family="var(--font-label)" font-size="13" font-weight="600" fill="var(--on-surface)" id="pip-text-1">1</text>
+            </g>
+            <g class="ishikawa-rib-btn" tabindex="0" role="button" aria-label="Posición 2 subiendo el tronco" onclick="selectPipPosition(2)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectPipPosition(2);}">
+              <circle cx="150" cy="182" r="16" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1.5" id="pip-circle-2"/>
+              <text x="150" y="187" text-anchor="middle" font-family="var(--font-label)" font-size="13" font-weight="600" fill="var(--on-surface)" id="pip-text-2">2</text>
+            </g>
+            <g class="ishikawa-rib-btn" tabindex="0" role="button" aria-label="Posición 3 cooperación en rama" onclick="selectPipPosition(3)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectPipPosition(3);}">
+              <circle cx="122" cy="105" r="16" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1.5" id="pip-circle-3"/>
+              <text x="122" y="110" text-anchor="middle" font-family="var(--font-label)" font-size="13" font-weight="600" fill="var(--on-surface)" id="pip-text-3">3</text>
+            </g>
+            <g class="ishikawa-rib-btn" tabindex="0" role="button" aria-label="Posición 4 descanso y observación" onclick="selectPipPosition(4)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectPipPosition(4);}">
+              <circle cx="268" cy="126" r="16" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1.5" id="pip-circle-4"/>
+              <text x="268" y="131" text-anchor="middle" font-family="var(--font-label)" font-size="13" font-weight="600" fill="var(--on-surface)" id="pip-text-4">4</text>
+            </g>
+            <g class="ishikawa-rib-btn" tabindex="0" role="button" aria-label="Posición 5 en la cima" onclick="selectPipPosition(5)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectPipPosition(5);}">
+              <circle cx="192" cy="46" r="16" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1.5" id="pip-circle-5"/>
+              <text x="192" y="51" text-anchor="middle" font-family="var(--font-label)" font-size="13" font-weight="600" fill="var(--on-surface)" id="pip-text-5">5</text>
+            </g>
+            <g class="ishikawa-rib-btn" tabindex="0" role="button" aria-label="Posición 6 observando desde fuera" onclick="selectPipPosition(6)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectPipPosition(6);}">
+              <circle cx="294" cy="234" r="16" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1.5" id="pip-circle-6"/>
+              <text x="294" y="239" text-anchor="middle" font-family="var(--font-label)" font-size="13" font-weight="600" fill="var(--on-surface)" id="pip-text-6">6</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="prose-stack">
+          <div class="btn-row" role="group" aria-label="Modo de selección en el árbol de logros">
+            <button type="button" class="btn btn-secondary btn-tab" id="pip-mode-today" aria-pressed="true" onclick="setPipMode('today')">¿Dónde te ves hoy?</button>
+            <button type="button" class="btn btn-secondary btn-tab" id="pip-mode-goal" aria-pressed="false" onclick="setPipMode('goal')">¿Dónde quieres estar en 1 mes?</button>
+          </div>
+          <div class="aside-box" id="pip-reflection-panel" aria-live="polite">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 05: TÉCNICAS DE PROGRAMACIÓN (GANTT, PERT, HITOS) -->
+  <section id="sec-programacion" class="section-block">
+    <div>
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">05 · Programación temporal</span>
+          <span class="dossier-meta">Gantt · UMT · PERT · CPM · Hitos</span>
+        </div>
+        <span class="index-num">SECCIÓN 05</span>
+      </div>
+      <h2 class="section-title">De las Unidades Mínimas de Trabajo a la ruta crítica en proyectos complejos</h2>
+    </div>
+
+    <div class="split-equal">
+      <div class="prose-stack">
+        <h3 class="card-title">Diagrama de Gantt y UMT (Froufe, 1994)</h3>
+        <p>
+          Ordena tareas en el eje vertical (las que empiezan antes, arriba) y marca su duración en barras horizontales. Permite mostrar el origen y fin de las <strong>Unidades Mínimas de Trabajo (UMT)</strong>, es decir, acciones que ya no pueden dividirse más (como desglosar un taller de 2 horas sobre consumo de tabaco en introducción, teoría, práctica y evaluación).
+        </p>
+        <p>
+          Admite reformulaciones a mitad del proyecto y sirve para controlar plazos, pero tiene un límite clave: <strong>la longitud de cada barra muestra el tiempo, no la cantidad de esfuerzo ni los recursos necesarios</strong>.
+        </p>
+      </div>
+
+      <div class="prose-stack">
+        <h3 class="card-title">Análisis PERT y Ruta Crítica (Piñeiro, 1995)</h3>
+        <p>
+          Cuando el proyecto coordina muchas actividades interdependientes, el método PERT (emparentado con CPM) explicita las relaciones de dependencia mediante <strong>nodos</strong> (círculos de fin/inicio) y <strong>flechas</strong> (actividades), considerando también recursos y costes.
+        </p>
+        <p>
+          Para cada tarea se estiman tres tiempos —<strong>optimista, más probable y pesimista</strong>— y se calcula la <strong>ruta crítica</strong>: el camino más largo de la red, que fija la duración total del proyecto y señala dónde un retraso detiene todo el calendario.
+        </p>
+      </div>
+    </div>
+
+    <!-- INTERACTIVO 5: SIMULADOR GANTT + PERT + HITOS -->
+    <div class="figure-card">
+      <div class="dossier-bar-left" style="justify-content: space-between; width: 100%;">
+        <div>
+          <span class="index-num">SIMULADOR DE PROGRAMACIÓN · PROYECTO COMUNITARIO</span>
+          <h3 class="card-title">Ajusta las estimaciones PERT y observa cómo cambian la ruta crítica y el Gantt</h3>
+        </div>
+        <div class="btn-row" role="group" aria-label="Cambiar vista de programación">
+          <button type="button" class="btn btn-secondary btn-tab" id="prog-view-pert" aria-pressed="true" onclick="setProgView('pert')">Red PERT + Ruta Crítica</button>
+          <button type="button" class="btn btn-secondary btn-tab" id="prog-view-gantt" aria-pressed="false" onclick="setProgView('gantt')">Gantt + 4 UMT</button>
+          <button type="button" class="btn btn-secondary btn-tab" id="prog-view-hitos" aria-pressed="false" onclick="setProgView('hitos')">Diagrama de hitos</button>
+        </div>
+      </div>
+
+      <!-- Sliders with dedicated handlers -->
+      <div class="sim-controls-grid">
+        <div class="sim-param-box">
+          <div class="dossier-quadrant-header">
+            <strong>Actividad B · Diseño técnico de fichas y UMT</strong>
+            <span class="num-cell" id="pert-te-b">te = 4.5 días</span>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="slider-b-opt">Tiempo optimista (días)</label>
+            <div class="slider-pair">
+              <input type="range" id="slider-b-opt" min="1" max="8" step="1" value="2" oninput="syncBOptFromSlider(this.value)">
+              <input type="number" id="input-b-opt" class="field-input" min="1" max="8" step="1" value="2" oninput="syncBOptFromNumber(this.value)">
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="slider-b-prob">Tiempo más probable (días)</label>
+            <div class="slider-pair">
+              <input type="range" id="slider-b-prob" min="2" max="12" step="1" value="4" oninput="syncBProbFromSlider(this.value)">
+              <input type="number" id="input-b-prob" class="field-input" min="2" max="12" step="1" value="4" oninput="syncBProbFromNumber(this.value)">
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="slider-b-pes">Tiempo pesimista (días)</label>
+            <div class="slider-pair">
+              <input type="range" id="slider-b-pes" min="4" max="18" step="1" value="9" oninput="syncBPesFromSlider(this.value)">
+              <input type="number" id="input-b-pes" class="field-input" min="4" max="18" step="1" value="9" oninput="syncBPesFromNumber(this.value)">
+            </div>
+          </div>
+        </div>
+
+        <div class="sim-param-box">
+          <div class="dossier-quadrant-header">
+            <strong>Actividad C · Difusión y captación en el barrio (paralela a B)</strong>
+            <span class="num-cell" id="pert-te-c">te = 6.0 días</span>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="slider-c-opt">Tiempo optimista (días)</label>
+            <div class="slider-pair">
+              <input type="range" id="slider-c-opt" min="1" max="8" step="1" value="3" oninput="syncCOptFromSlider(this.value)">
+              <input type="number" id="input-c-opt" class="field-input" min="1" max="8" step="1" value="3" oninput="syncCOptFromNumber(this.value)">
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="slider-c-prob">Tiempo más probable (días)</label>
+            <div class="slider-pair">
+              <input type="range" id="slider-c-prob" min="2" max="12" step="1" value="6" oninput="syncCProbFromSlider(this.value)">
+              <input type="number" id="input-c-prob" class="field-input" min="2" max="12" step="1" value="6" oninput="syncCProbFromNumber(this.value)">
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="slider-c-pes">Tiempo pesimista (días)</label>
+            <div class="slider-pair">
+              <input type="range" id="slider-c-pes" min="4" max="18" step="1" value="9" oninput="syncCPesFromSlider(this.value)">
+              <input type="number" id="input-c-pes" class="field-input" min="4" max="18" step="1" value="9" oninput="syncCPesFromNumber(this.value)">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Summary Metric Bar -->
+      <div class="aside-box" id="prog-summary-bar" aria-live="polite">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- View 1: PERT Network -->
+      <div id="panel-prog-pert" class="svg-stage" style="min-height: 260px;">
+        <svg viewBox="0 0 760 240" role="img" aria-label="Red PERT de cinco nodos con ruta crítica dinámica">
+          <!-- Arrows A (1->2) -->
+          <line x1="88" y1="120" x2="206" y2="120" stroke="var(--data-4)" stroke-width="3"/>
+          <polygon points="204,114 218,120 204,126" fill="var(--data-4)"/>
+          <text x="152" y="106" text-anchor="middle" font-family="var(--font-label)" font-size="11" font-weight="600" fill="var(--on-surface)">A: Diagnóstico (4.0 d)</text>
+
+          <!-- Arrow B (2->3 top) -->
+          <path id="pert-edge-b" d="M262,102 L370,55" stroke="var(--data-context)" stroke-width="2.5" fill="none"/>
+          <polygon id="pert-arrow-b" points="366,50 381,51 371,62" fill="var(--data-context)"/>
+          <text x="305" y="64" text-anchor="middle" font-family="var(--font-label)" font-size="11" font-weight="600" fill="var(--on-surface)" id="pert-label-b">B: Diseño (4.5 d)</text>
+
+          <!-- Arrow C (2->3 bottom) -->
+          <path id="pert-edge-c" d="M262,138 L370,185" stroke="var(--data-4)" stroke-width="3" fill="none"/>
+          <polygon id="pert-arrow-c" points="371,178 381,189 366,190" fill="var(--data-4)"/>
+          <text x="305" y="186" text-anchor="middle" font-family="var(--font-label)" font-size="11" font-weight="600" fill="var(--on-surface)" id="pert-label-c">C: Difusión (6.0 d)</text>
+
+          <!-- Dummy/Join to Node 3 & 4 -->
+          <line id="pert-edge-b2" x1="426" y1="55" x2="532" y2="104" stroke="var(--data-context)" stroke-width="2.5"/>
+          <line id="pert-edge-c2" x1="426" y1="185" x2="532" y2="136" stroke="var(--data-4)" stroke-width="3"/>
+          <text x="492" y="70" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--on-surface-variant)">D: Taller 4 UMT</text>
+          <text x="492" y="176" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--on-surface-variant)">(3.0 d)</text>
+
+          <!-- Arrow E (4->5) -->
+          <line x1="578" y1="120" x2="674" y2="120" stroke="var(--data-4)" stroke-width="3"/>
+          <polygon points="672,114 686,120 672,126" fill="var(--data-4)"/>
+          <text x="632" y="106" text-anchor="middle" font-family="var(--font-label)" font-size="11" font-weight="600" fill="var(--on-surface)">E: Eval. (2.0 d)</text>
+
+          <!-- Nodes -->
+          <circle cx="64" cy="120" r="24" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2"/>
+          <text x="64" y="124" text-anchor="middle" font-family="var(--font-label)" font-size="13" font-weight="600" fill="var(--on-surface)">N1</text>
+
+          <circle cx="242" cy="120" r="24" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2"/>
+          <text x="242" y="124" text-anchor="middle" font-family="var(--font-label)" font-size="13" font-weight="600" fill="var(--on-surface)">N2</text>
+
+          <circle cx="404" cy="48" r="22" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2"/>
+          <text x="404" y="52" text-anchor="middle" font-family="var(--font-label)" font-size="12" font-weight="600" fill="var(--on-surface)">N3a</text>
+
+          <circle cx="404" cy="192" r="22" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2"/>
+          <text x="404" y="196" text-anchor="middle" font-family="var(--font-label)" font-size="12" font-weight="600" fill="var(--on-surface)">N3b</text>
+
+          <circle cx="554" cy="120" r="24" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2"/>
+          <text x="554" y="124" text-anchor="middle" font-family="var(--font-label)" font-size="13" font-weight="600" fill="var(--on-surface)">N4</text>
+
+          <circle cx="710" cy="120" r="24" fill="var(--primary)" stroke="var(--outline)" stroke-width="2"/>
+          <text x="710" y="124" text-anchor="middle" font-family="var(--font-label)" font-size="13" font-weight="600" fill="var(--on-primary)">FIN</text>
+        </svg>
+      </div>
+
+      <!-- View 2: Gantt + 4 UMT -->
+      <div id="panel-prog-gantt" class="prose-stack" hidden>
+        <div class="gantt-chart" id="gantt-bars-container">
+          <!-- Populated by JS -->
+        </div>
+        <div class="aside-box">
+          <span class="aside-label">Desglose de Unidad Mínima de Trabajo (UMT) · Actividad D: Taller preventivo (2 horas)</span>
+          <div class="umt-strip">
+            <div class="umt-pill"><strong>UMT 1 (15 min):</strong> Introducción y encuadre</div>
+            <div class="umt-pill"><strong>UMT 2 (35 min):</strong> Explicación teórica</div>
+            <div class="umt-pill"><strong>UMT 3 (50 min):</strong> Actividad práctica grupal</div>
+            <div class="umt-pill"><strong>UMT 4 (20 min):</strong> Evaluación participativa</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- View 3: Milestones -->
+      <div id="panel-prog-hitos" class="prose-stack" hidden>
+        <table class="data-table" aria-label="Diagrama de hitos clave del proyecto">
+          <thead>
+            <tr>
+              <th scope="col">Hito</th>
+              <th scope="col">Evento de control</th>
+              <th scope="col">Día estimado</th>
+              <th scope="col">Criterio de verificación</th>
+            </tr>
+          </thead>
+          <tbody id="hitos-table-body">
+            <!-- Populated by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 06: SÍNTESIS COMPARATIVA Y BRÚJULA DE CASOS -->
+  <section id="sec-brujula" class="section-block">
+    <div>
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">06 · Síntesis y práctica</span>
+          <span class="dossier-meta">Cuadro comparativo y autoevaluación</span>
+        </div>
+        <span class="index-num">SECCIÓN 06</span>
+      </div>
+      <h2 class="section-title">Qué herramienta elegir ante cada reto de la intervención</h2>
+    </div>
+
+    <div class="figure-card" style="overflow-x: auto;">
+      <table class="data-table" aria-label="Comparativa de herramientas metodológicas">
+        <thead>
+          <tr>
+            <th scope="col">Herramienta</th>
+            <th scope="col">Momento óptimo</th>
+            <th scope="col">Qué permite resolver</th>
+            <th scope="col">Limitación o cautela</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Fuentes 1.ª y 2.ª</strong></td>
+            <td>Antes de iniciar</td>
+            <td>Detectar necesidades, problemas y prioridades de la población.</td>
+            <td>No sustituye la deliberación conjunta posterior con el grupo.</td>
+          </tr>
+          <tr>
+            <td><strong>Análisis DAFO</strong></td>
+            <td>Inicio y revisión</td>
+            <td>Cruzar factores internos/externos y definir 4 tipos de estrategias.</td>
+            <td>Riesgo de subjetividad o mala clasificación si no se hace en equipo.</td>
+          </tr>
+          <tr>
+            <td><strong>Ishikawa</strong></td>
+            <td>Tras diagnóstico inicial</td>
+            <td>Desentrañar causas profundas y subcausas sin explicaciones simplistas.</td>
+            <td>No identifica problemas por sí solo ni equivale a intervenir.</td>
+          </tr>
+          <tr>
+            <td><strong>Árbol y Matriz</strong></td>
+            <td>Diseño y seguimiento</td>
+            <td>Transformar problemas en objetivos y verificar coherencia e indicadores.</td>
+            <td>Requiere haber acotado previamente las causas reales del problema.</td>
+          </tr>
+          <tr>
+            <td><strong>Gantt / UMT</strong></td>
+            <td>Programación simple</td>
+            <td>Visualizar plazos, progreso y unidades mínimas irreducibles.</td>
+            <td>Muestra tiempo de calendario, pero oculta la carga real de recursos.</td>
+          </tr>
+          <tr>
+            <td><strong>PERT / Hitos</strong></td>
+            <td>Programación compleja</td>
+            <td>Mapear dependencias, tiempos (to, tm, tp) y calcular la ruta crítica.</td>
+            <td>Mayor exigencia técnica de estimación para el equipo gestor.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- INTERACTIVO 6: BRÚJULA DE CASOS -->
+    <div class="figure-card">
+      <div class="dossier-bar-left" style="justify-content: space-between; width: 100%;">
+        <div>
+          <span class="index-num" id="quiz-progress-label">ENTRENAMIENTO · ESCENARIO 1 DE 5</span>
+          <h3 class="card-title" id="quiz-scenario-title">Cargando escenario…</h3>
+        </div>
+        <div class="btn-row">
+          <span class="tag-chip tag-chip--petrol" id="quiz-score-badge">Aciertos: 0 / 5</span>
+          <button type="button" class="btn btn-secondary" id="quiz-reset-btn" onclick="resetQuiz(this)">Reiniciar test</button>
+        </div>
+      </div>
+
+      <p id="quiz-scenario-prompt"></p>
+
+      <div class="quiz-options" id="quiz-options-grid" role="group" aria-label="Opciones de herramienta metodológica">
+        <!-- Populated by JS -->
+      </div>
+
+      <div class="aside-box" id="quiz-feedback-box" aria-live="polite" hidden>
+        <!-- Populated by JS -->
+      </div>
+
+      <div class="btn-row" style="justify-content: space-between;">
+        <button type="button" class="btn btn-secondary" id="quiz-prev-btn" onclick="stepQuiz(-1)">Anterior</button>
+        <button type="button" class="btn btn-primary" id="quiz-next-btn" onclick="stepQuiz(1)">Siguiente escenario</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FUENTES -->
+  <footer class="source-footer">
+    <strong>Fuentes metodológicas de referencia</strong>
+    <span>Síntesis didáctica elaborada a partir de los apuntes de <em>Metodología de la Intervención Social (CFGS)</em> — análisis de la realidad, DAFO, Ishikawa, diagrama de árbol y matrices— y de la unidad <em>MIS UT2.1: Herramientas para la toma de decisiones en el inicio del Proyecto de intervención social</em> (12 preguntas del proyecto, estrategias DAFO, diagrama de Gantt y UMT, análisis PERT/CPM, árbol de logros de Pip Wilson y diagrama de hitos).</span>
+  </footer>
+
+</main>
+
+<api-shim></api-shim>
+<script>
+// === DATA DEFINITIONS (backtick template literals for defensive JS) ===
+
+const Q12_DATA = [
+  {
+    id: 1, group: `base`,
+    question: `¿Qué se quiere hacer?`,
+    part: `Introducción`,
+    detail: `Define la naturaleza del proyecto y su objetivo iniciático. Sirve para abrir el documento situando de manera clara qué transformación social se propone.`
+  },
+  {
+    id: 2, group: `base`,
+    question: `¿Por qué se quiere hacer?`,
+    part: `Justificación`,
+    detail: `Tiene una doble dimensión imprescindible: exige base teórica (dominio de la bibliografía principal sobre el tema) y conocimiento concreto del objeto de intervención mediante trabajo de campo y diagnóstico.`
+  },
+  {
+    id: 3, group: `base`,
+    question: `¿A quién va dirigido?`,
+    part: `Destinatarios`,
+    detail: `Describe las características de la población o persona destinataria y justifica por qué es útil y relevante intervenir en ese grupo o individuo concreto.`
+  },
+  {
+    id: 4, group: `base`,
+    question: `¿Para qué se quiere hacer?`,
+    part: `Objetivos`,
+    detail: `Concreta los objetivos generales y los objetivos específicos del proyecto de intervención, alineados con las necesidades diagnosticadas.`
+  },
+  {
+    id: 5, group: `operativo`,
+    question: `¿Cómo se quiere hacer?`,
+    part: `Metodología`,
+    detail: `Es el espíritu del proyecto: establece cómo será la relación con las personas usuarias, el enfoque participativo y la lógica de las actividades.`
+  },
+  {
+    id: 6, group: `operativo`,
+    question: `¿Cuáles son los contenidos?`,
+    part: `Actividades (en ficha)`,
+    detail: `Son las acciones concretas del proyecto. Deben desarrollarse de forma estructurada en formato ficha e incluirse en el documento técnico.`
+  },
+  {
+    id: 7, group: `operativo`,
+    question: `¿Dónde se hará?`,
+    part: `Ubicación`,
+    detail: `Especifica la localización territorial, los equipamientos y la accesibilidad física o comunitaria de los espacios donde se ejecutará.`
+  },
+  {
+    id: 8, group: `operativo`,
+    question: `¿Cuándo se hará?`,
+    part: `Temporización`,
+    detail: `Ordena los recursos temporales y plazos mediante técnicas como el diagrama de Gantt, el análisis PERT o el calendario de hitos.`
+  },
+  {
+    id: 9, group: `recursos`,
+    question: `¿Quién lo hará?`,
+    part: `Recursos humanos`,
+    detail: `Detalla el equipo técnico, perfiles profesionales, voluntariado y agentes comunitarios implicados en la ejecución.`
+  },
+  {
+    id: 10, group: `recursos`,
+    question: `¿Con qué se hará?`,
+    part: `Recursos materiales y financieros`,
+    detail: `Cuantifica infraestructuras, materiales fungibles, equipamiento y presupuesto necesario para hacer viable la intervención.`
+  },
+  {
+    id: 11, group: `recursos`,
+    question: `¿Cómo se dará a conocer?`,
+    part: `Difusión`,
+    detail: `Planifica los canales de comunicación comunitaria para dar visibilidad tanto al proyecto en curso como a los resultados alcanzados.`
+  },
+  {
+    id: 12, group: `recursos`,
+    question: `¿Cómo sabremos si se logró?`,
+    part: `Evaluación`,
+    detail: `Especifica al máximo el proceso evaluativo: quién evaluará, cómo lo hará, en qué momentos y con qué indicadores y recursos.`
+  }
+];
+
+const BASE_DAFO = {
+  F: [`Buena relación con el grupo`, `Espacio comunitario disponible`],
+  D: [`Baja asistencia`, `Falta de experiencia del equipo`],
+  O: [`Apoyo institucional`, `Redes comunitarias activas`],
+  A: [`Conflictos familiares`, `Dificultades de acceso`]
+};
+
+const DAFO_STRATEGIES = {
+  FO: {
+    title: `Estrategia ofensiva, de potenciación o crecimiento`,
+    pair: [`F`, `O`],
+    desc: `Conjuga los dos elementos positivos (Fortalezas + Oportunidades) para sacar el máximo partido a los recursos propios y hacer visibles las oportunidades del entorno.`,
+    caseAction: `En el proyecto con jóvenes: aprovechar la buena relación con el grupo y el espacio comunitario junto al apoyo institucional y las redes del barrio para coorganizar encuentros abiertos que atraigan a nuevos participantes.`
+  },
+  FA: {
+    title: `Estrategia defensiva o reactiva`,
+    pair: [`F`, `A`],
+    desc: `Se apoya en las fortalezas internas del grupo o equipo para minimizar las amenazas externas o evitar que bloqueen los resultados del proyecto.`,
+    caseAction: `En el proyecto con jóvenes: utilizar el vínculo de confianza construido y el espacio comunitario como lugar seguro y cercano frente a los conflictos familiares y las barreras de acceso.`
+  },
+  DO: {
+    title: `Estrategia adaptativa o de reorientación`,
+    pair: [`D`, `O`],
+    desc: `Intenta superar las debilidades internas aprovechando los elementos positivos del contexto externo disponibles para el proyecto.`,
+    caseAction: `En el proyecto con jóvenes: apoyarse en las redes comunitarias y el respaldo institucional para mentorizar al equipo con menos experiencia y dinamizar la captación contra la baja asistencia.`
+  },
+  DA: {
+    title: `Estrategia de supervivencia`,
+    pair: [`D`, `A`],
+    desc: `Relaciona los factores negativos internos y externos para formular hipótesis de contingencia y anticiparse a situaciones críticas en el futuro.`,
+    caseAction: `En el proyecto con jóvenes: definir protocolos de acompañamiento flexible y horarios alternativos ante el riesgo de abandono combinado por baja asistencia, inexperiencia técnica y conflictos familiares.`
+  }
+};
+
+const ISHIKAWA_RIBS = {
+  conciliacion: {
+    title: `Conciliación y organización del tiempo`,
+    type: `Causa estructural y organizativa (próxima a la cabeza)`,
+    causes: [`Horarios incompatibles con jornadas laborales o de cuidados.`, `Falta de servicios de conciliación durante las sesiones.`],
+    participatory: `Al colocarla cerca de la cabeza del pez, el equipo y las propias mujeres reconocen que el problema no es "falta de interés", sino una barrera material de cuidados que exige ludoteca o cambio horario.`
+  },
+  entidad: {
+    title: `Vínculo y confianza institucional`,
+    type: `Causa relacional y de trayectoria`,
+    causes: [`Desconfianza hacia la entidad promotora por experiencias previas o lejanía percibida.`],
+    participatory: `El diagnóstico compartido con mujeres del barrio permite identificar qué mediadoras comunitarias o espacios neutros ayudan a reconstruir la legitimidad antes de convocar talleres.`
+  },
+  comunicacion: {
+    title: `Barreras comunicativas`,
+    type: `Causa informativa y cultural`,
+    causes: [`Mensajes poco claros, canales inadecuados o barreras idiomáticas/culturales en la difusión.`],
+    participatory: `Revisar la cartelería, los idiomas empleados y los canales boca a boca con referentes locales evita atribuir la ausencia a desmotivación.`
+  },
+  espacios: {
+    title: `Entorno físico y accesibilidad`,
+    type: `Causa material y territorial`,
+    causes: [`Espacios poco accesibles en transporte, horarios nocturnos o sin adaptación física.`],
+    participatory: `Recorrer el itinerario real junto a las participantes permite detectar puntos inseguros o mal comunicados y reubicar la actividad.`
+  }
+};
+
+const PIP_POSITIONS = {
+  1: { label: `Posición 1 · Base del árbol`, desc: `Inicio del proceso o búsqueda de punto de apoyo. Útil para detectar necesidades de acogida y acompañamiento inicial.` },
+  2: { label: `Posición 2 · Ascenso en solitario`, desc: `Esfuerzo activo con cierta incertidumbre. Muestra motivación pero posible necesidad de refuerzo grupal o recursos técnicos.` },
+  3: { label: `Posición 3 · Apoyo mutuo en la rama`, desc: `Cooperación y red de ayuda entre pares. Refleja vínculos comunitarios activos y confianza en el grupo.` },
+  4: { label: `Posición 4 · Pausa en la copa`, desc: `Necesidad de descanso, observación o consolidación tras un esfuerzo previo antes de asumir nuevos retos.` },
+  5: { label: `Posición 5 · Cima del logro`, desc: `Sensación de autonomía, seguridad y objetivo alcanzado. Permite proyectar nuevos roles de liderazgo o mentoría.` },
+  6: { label: `Posición 6 · Distancia reflexiva`, desc: `Posición externa que observa el proceso desde fuera; invita a explorar qué barreras frenan la vinculación al grupo.` }
+};
+
+const QUIZ_DATA = [
+  {
+    title: `Escenario 1 · Proyecto en marcha con baja participación`,
+    prompt: `Un centro cívico detecta que apenas acuden mujeres a un programa que lleva tres meses abierto. El equipo sospecha que "no les interesa", pero quiere profundizar en las causas reales de forma participativa antes de rediseñar el horario.`,
+    options: [
+      { id: `dafo`, label: `Análisis DAFO` },
+      { id: `ishikawa`, label: `Diagrama de Ishikawa (espina de pez)` },
+      { id: `gantt`, label: `Diagrama de Gantt` },
+      { id: `pert`, label: `Análisis PERT` }
+    ],
+    correct: `ishikawa`,
+    explanation: `Correcto: el diagrama de Ishikawa permite ir más allá de explicaciones simplistas ("falta de interés") y organizar jerárquicamente causas estructurales, organizativas y relacionales (conciliación, desconfianza, comunicación, accesibilidad) junto con la población.`
+  },
+  {
+    title: `Escenario 2 · Nueva convocatoria de subvención para jóvenes`,
+    prompt: `El equipo cuenta con buena sintonía con los jóvenes y un local cedido, pero tiene poca experiencia técnica y hay conflictos familiares en el entorno. Al abrirse una subvención municipal (factor externo positivo), quieren definir una estrategia de reorientación.`,
+    options: [
+      { id: `dafo`, label: `Análisis DAFO (estrategia adaptativa D+O)` },
+      { id: `arbol`, label: `Diagrama de árbol` },
+      { id: `hitos`, label: `Diagrama de hitos` },
+      { id: `pip`, label: `Árbol de los logros de Pip Wilson` }
+    ],
+    correct: `dafo`,
+    explanation: `Exacto: al cruzar una debilidad interna (falta de experiencia) con una oportunidad externa (apoyo institucional/subvención), el DAFO genera una estrategia adaptativa o de reorientación.`
+  },
+  {
+    title: `Escenario 3 · Comprobar que nada queda suelto en la evaluación`,
+    prompt: `Tras redactar los objetivos específicos contra el aislamiento social de mayores, la coordinación quiere asegurarse en una sola tabla de que cada objetivo tiene asociada una actividad y un indicador medible.`,
+    options: [
+      { id: `ishikawa`, label: `Diagrama de Ishikawa` },
+      { id: `matriz`, label: `Diagrama matricial` },
+      { id: `pert`, label: `Análisis PERT` },
+      { id: `encuesta`, label: `Encuesta con cuestionario` }
+    ],
+    correct: `matriz`,
+    explanation: `Muy bien: los diagramas matriciales son tablas pensadas precisamente para relacionar objetivos específicos, actividades e indicadores y comprobar la coherencia interna del proyecto.`
+  },
+  {
+    title: `Escenario 4 · Coordinar tareas paralelas con tiempos inciertos`,
+    prompt: `Un proyecto complejo coordina decenas de acciones interdependientes y el equipo necesita estimar tiempos optimista, más probable y pesimista para identificar qué cadena de tareas marca la duración máxima sin margen de retraso.`,
+    options: [
+      { id: `gantt`, label: `Diagrama de Gantt simple` },
+      { id: `dafo`, label: `Matriz DAFO` },
+      { id: `pert`, label: `Análisis PERT (y ruta crítica)` },
+      { id: `arbol`, label: `Diagrama de árbol` }
+    ],
+    correct: `pert`,
+    explanation: `Acertado: el PERT (a diferencia del Gantt simple) obliga a explicitar relaciones de dependencia entre actividades, trabaja con tres estimaciones temporales y revela la ruta crítica.`
+  },
+  {
+    title: `Escenario 5 · Desglosar un taller de 2 horas para el equipo`,
+    prompt: `Una educadora debe repartir las cuatro partes irreducibles de un taller preventivo (introducción, teoría, práctica y evaluación) en un calendario sencillo que muestre cuándo empieza y acaba cada fase.`,
+    options: [
+      { id: `gantt`, label: `Diagrama de Gantt con UMT` },
+      { id: `ishikawa`, label: `Diagrama de Ishikawa` },
+      { id: `secundarias`, label: `Fuentes secundarias` },
+      { id: `matriz`, label: `Matriz DAFO de supervivencia` }
+    ],
+    correct: `gantt`,
+    explanation: `Correcto: el diagrama de Gantt permite visualizar de un vistazo el inicio y fin de las Unidades Mínimas de Trabajo (UMT) en proyectos o sesiones con secuencia temporal clara.`
+  }
+];
+
+// === APPLICATION STATE ===
+const appState = {
+  q12Filter: `all`,
+  q12Selected: 1,
+  dafoStrategy: `FO`,
+  customDafo: { F: [], D: [], O: [], A: [] },
+  ishikawaRib: `conciliacion`,
+  treeBranch: `all`,
+  pipMode: `today`,
+  pipToday: 2,
+  pipGoal: 5,
+  progView: `pert`,
+  pertB: { opt: 2, prob: 4, pes: 9 },
+  pertC: { opt: 3, prob: 6, pes: 9 },
+  quizIndex: 0,
+  quizAnswers: {}
+};
+
+// === PERSISTENCE ===
+async function saveAppState() {
+  if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+    try {
+      await window.notebookAppApi.setAppState({
+        customDafo: appState.customDafo,
+        dafoStrategy: appState.dafoStrategy,
+        ishikawaRib: appState.ishikawaRib,
+        pipToday: appState.pipToday,
+        pipGoal: appState.pipGoal,
+        pertB: appState.pertB,
+        pertC: appState.pertC,
+        quizIndex: appState.quizIndex,
+        quizAnswers: appState.quizAnswers
+      });
+    } catch (e) {
+      // Ignore persistence errors outside sandbox
+    }
+  }
+}
+
+// === SECTION 1: 12 QUESTIONS ===
+function filterQ12(group) {
+  appState.q12Filter = group;
+  [`all`, `base`, `operativo`, `recursos`].forEach(function(g) {
+    const btn = document.getElementById(`q12-filter-` + g);
+    if (btn) btn.setAttribute(`aria-pressed`, g === group ? `true` : `false`);
+  });
+  const visible = Q12_DATA.filter(function(item) {
+    return group === `all` || item.group === group;
+  });
+  if (visible.length > 0 && !visible.some(function(i) { return i.id === appState.q12Selected; })) {
+    appState.q12Selected = visible[0].id;
+  }
+  renderQ12();
+}
+
+function selectQ12(id) {
+  appState.q12Selected = id;
+  renderQ12();
+}
+
+function renderQ12() {
+  const listEl = document.getElementById(`q12-list`);
+  const inspectorEl = document.getElementById(`q12-inspector`);
+  if (!listEl || !inspectorEl) return;
+
+  const visible = Q12_DATA.filter(function(item) {
+    return appState.q12Filter === `all` || item.group === appState.q12Filter;
+  });
+
+  listEl.innerHTML = visible.map(function(item) {
+    const selected = item.id === appState.q12Selected;
+    const idxStr = item.id < 10 ? `0` + item.id : String(item.id);
+    return `<button type="button" class="q12-item" role="option" aria-selected="${selected ? `true` : `false`}" onclick="selectQ12(${item.id})">
+      <span class="q12-item-part">${idxStr} · ${item.part}</span>
+      <span class="q12-item-q">${item.question}</span>
+    </button>`;
+  }).join(``);
+
+  const active = Q12_DATA.find(function(i) { return i.id === appState.q12Selected; }) || Q12_DATA[0];
+  const idxActive = active.id < 10 ? `0` + active.id : String(active.id);
+  inspectorEl.innerHTML = `
+    <span class="aside-label">Pregunta ${idxActive} → Apartado del proyecto</span>
+    <h4 class="card-title">${active.part}</h4>
+    <p><strong>${active.question}</strong></p>
+    <p>${active.detail}</p>
+  `;
+}
+
+// === SECTION 2: DAFO ===
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, `&amp;`)
+    .replace(/</g, `&lt;`)
+    .replace(/>/g, `&gt;`)
+    .replace(/"/g, `&quot;`);
+}
+
+function renderDafoMatrix() {
+  [`F`, `D`, `O`, `A`].forEach(function(key) {
+    const ul = document.getElementById(`dafo-list-` + key);
+    if (!ul) return;
+    const baseItems = BASE_DAFO[key].map(function(txt) {
+      return `<li>${escapeHtml(txt)}</li>`;
+    });
+    const customItems = (appState.customDafo[key] || []).map(function(txt) {
+      return `<li>${escapeHtml(txt)} <span class="dafo-custom-tag">(tu aporte)</span></li>`;
+    });
+    ul.innerHTML = baseItems.concat(customItems).join(``);
+  });
+}
+
+function selectDafoStrategy(code) {
+  appState.dafoStrategy = code;
+  [`FO`, `FA`, `DO`, `DA`].forEach(function(k) {
+    const btn = document.getElementById(`strat-btn-` + k);
+    if (btn) btn.setAttribute(`aria-pressed`, k === code ? `true` : `false`);
+  });
+
+  const info = DAFO_STRATEGIES[code];
+  [`F`, `D`, `O`, `A`].forEach(function(q) {
+    const card = document.getElementById(`dafo-q-` + q);
+    if (!card) return;
+    if (info && info.pair.indexOf(q) !== -1) {
+      card.classList.add(`is-highlighted`);
+    } else {
+      card.classList.remove(`is-highlighted`);
+    }
+  });
+
+  const detailEl = document.getElementById(`dafo-strategy-detail`);
+  if (detailEl && info) {
+    detailEl.innerHTML = `
+      <span class="aside-label">${info.pair.join(` + `)} · Estrategia derivada</span>
+      <h4 class="card-title">${info.title}</h4>
+      <p>${info.desc}</p>
+      <p><strong>Aplicación al caso:</strong> ${info.caseAction}</p>
+    `;
+  }
+  saveAppState();
+}
+
+function addDafoFactor() {
+  const input = document.getElementById(`dafo-new-text`);
+  const select = document.getElementById(`dafo-new-quadrant`);
+  const feedback = document.getElementById(`dafo-form-feedback`);
+  if (!input || !select || !feedback) return;
+
+  const val = input.value.trim();
+  if (val.length < 4) {
+    feedback.className = `inline-feedback inline-feedback--err`;
+    feedback.textContent = `Escribe al menos 4 caracteres para describir el factor antes de añadirlo.`;
+    return;
+  }
+
+  const quad = select.value;
+  if (!appState.customDafo[quad]) appState.customDafo[quad] = [];
+  appState.customDafo[quad].push(val);
+  input.value = ``;
+  feedback.className = `inline-feedback inline-feedback--ok`;
+  feedback.textContent = `Factor añadido al cuadrante ` + quad + ` y guardado en tu sesión.`;
+  renderDafoMatrix();
+  saveAppState();
+}
+
+function resetCustomDafo(btn) {
+  if (!btn) return;
+  if (btn.dataset.armed !== `true`) {
+    btn.dataset.armed = `true`;
+    btn.textContent = `Pulsa de nuevo para confirmar`;
+    return;
+  }
+  btn.dataset.armed = `false`;
+  btn.textContent = `Restaurar factores base`;
+  appState.customDafo = { F: [], D: [], O: [], A: [] };
+  const feedback = document.getElementById(`dafo-form-feedback`);
+  if (feedback) {
+    feedback.className = `inline-feedback`;
+    feedback.textContent = `Matriz restaurada a los factores originales del caso.`;
+  }
+  renderDafoMatrix();
+  saveAppState();
+}
+
+// === SECTION 3: ISHIKAWA ===
+function selectIshikawaRib(ribKey) {
+  appState.ishikawaRib = ribKey;
+  [`conciliacion`, `entidad`, `comunicacion`, `espacios`].forEach(function(key) {
+    const btn = document.getElementById(`ish-btn-` + key);
+    if (btn) btn.setAttribute(`aria-pressed`, key === ribKey ? `true` : `false`);
+    const box = document.getElementById(`rib-box-` + key);
+    if (box) {
+      box.setAttribute(`fill`, key === ribKey ? `var(--gold-soft)` : `var(--surface-container-low)`);
+      box.setAttribute(`stroke-width`, key === ribKey ? `2.5` : `1.5`);
+    }
+  });
+
+  const data = ISHIKAWA_RIBS[ribKey];
+  const detail = document.getElementById(`ishikawa-detail`);
+  if (detail && data) {
+    detail.innerHTML = `
+      <span class="aside-label">${data.type}</span>
+      <h4 class="card-title">${data.title}</h4>
+      <ul class="dafo-list">
+        ${data.causes.map(function(c) { return `<li>${c}</li>`; }).join(``)}
+      </ul>
+      <p><strong>Valor participativo:</strong> ${data.participatory}</p>
+    `;
+  }
+  saveAppState();
+}
+
+// === SECTION 4: TREE & MATRIX + PIP WILSON ===
+function selectTreeBranch(branch) {
+  appState.treeBranch = branch;
+  const nodeAll = document.getElementById(`tree-node-all`);
+  const nodeGen = document.getElementById(`tree-node-gen`);
+  const nodePart = document.getElementById(`tree-node-part`);
+  const nodeAuto = document.getElementById(`tree-node-auto`);
+  const rowPart = document.getElementById(`matrix-row-part`);
+  const rowAuto = document.getElementById(`matrix-row-auto`);
+  const note = document.getElementById(`tree-coherence-note`);
+
+  [nodeAll, nodeGen, nodePart, nodeAuto].forEach(function(el) {
+    if (el) el.classList.remove(`is-active`);
+  });
+
+  if (branch === `part`) {
+    if (nodePart) nodePart.classList.add(`is-active`);
+    if (rowPart) rowPart.classList.add(`is-row-highlighted`);
+    if (rowAuto) rowAuto.classList.remove(`is-row-highlighted`);
+    if (note) {
+      note.innerHTML = `<span class="aside-label">Cadena Rama A · Participación</span>
+        <p><strong>Problema:</strong> Aislamiento social → <strong>Obj. específico:</strong> Crear espacios de encuentro → <strong>Actividad:</strong> Taller semanal → <strong>Indicador:</strong> N.º de asistentes.</p>`;
+    }
+  } else if (branch === `auto`) {
+    if (nodeAuto) nodeAuto.classList.add(`is-active`);
+    if (rowPart) rowPart.classList.remove(`is-row-highlighted`);
+    if (rowAuto) rowAuto.classList.add(`is-row-highlighted`);
+    if (note) {
+      note.innerHTML = `<span class="aside-label">Cadena Rama B · Autonomía y red</span>
+        <p><strong>Problema:</strong> Aislamiento social → <strong>Obj. específico:</strong> Mejorar comunicación y autonomía → <strong>Actividad:</strong> Salidas comunitarias → <strong>Indicador:</strong> Nivel de implicación.</p>`;
+    }
+  } else {
+    if (nodeAll) nodeAll.classList.add(`is-active`);
+    if (nodeGen) nodeGen.classList.add(`is-active`);
+    if (rowPart) rowPart.classList.add(`is-row-highlighted`);
+    if (rowAuto) rowAuto.classList.add(`is-row-highlighted`);
+    if (note) {
+      note.innerHTML = `<span class="aside-label">Lectura de coherencia interna</span>
+        <p>Todas las ramas del árbol conectan un objetivo específico con al menos una actividad concreta y un indicador observable.</p>`;
+    }
+  }
+}
+
+function setPipMode(mode) {
+  appState.pipMode = mode;
+  const btnToday = document.getElementById(`pip-mode-today`);
+  const btnGoal = document.getElementById(`pip-mode-goal`);
+  if (btnToday) btnToday.setAttribute(`aria-pressed`, mode === `today` ? `true` : `false`);
+  if (btnGoal) btnGoal.setAttribute(`aria-pressed`, mode === `goal` ? `true` : `false`);
+  renderPipTree();
+}
+
+function selectPipPosition(pos) {
+  if (appState.pipMode === `today`) {
+    appState.pipToday = pos;
+  } else {
+    appState.pipGoal = pos;
+  }
+  renderPipTree();
+  saveAppState();
+}
+
+function renderPipTree() {
+  for (let i = 1; i <= 6; i++) {
+    const circle = document.getElementById(`pip-circle-` + i);
+    const text = document.getElementById(`pip-text-` + i);
+    if (!circle || !text) continue;
+    const isToday = i === appState.pipToday;
+    const isGoal = i === appState.pipGoal;
+    if (isToday && isGoal) {
+      circle.setAttribute(`fill`, `var(--primary-container)`);
+      circle.setAttribute(`stroke`, `var(--outline)`);
+      text.setAttribute(`fill`, `var(--on-primary-container)`);
+    } else if (isToday) {
+      circle.setAttribute(`fill`, `var(--secondary)`);
+      circle.setAttribute(`stroke`, `var(--secondary)`);
+      text.setAttribute(`fill`, `var(--on-primary)`);
+    } else if (isGoal) {
+      circle.setAttribute(`fill`, `var(--primary-container)`);
+      circle.setAttribute(`stroke`, `var(--outline)`);
+      text.setAttribute(`fill`, `var(--on-primary-container)`);
+    } else {
+      circle.setAttribute(`fill`, `var(--surface-container-low)`);
+      circle.setAttribute(`stroke`, `var(--outline)`);
+      text.setAttribute(`fill`, `var(--on-surface)`);
+    }
+  }
+
+  const panel = document.getElementById(`pip-reflection-panel`);
+  if (!panel) return;
+  const tInfo = PIP_POSITIONS[appState.pipToday];
+  const gInfo = PIP_POSITIONS[appState.pipGoal];
+  panel.innerHTML = `
+    <span class="aside-label">Lectura grupal de tu selección</span>
+    <p><span class="tag-chip tag-chip--petrol">Hoy: n.º ${appState.pipToday}</span> <strong>${tInfo.label}</strong> — ${tInfo.desc}</p>
+    <p><span class="tag-chip">En 1 mes: n.º ${appState.pipGoal}</span> <strong>${gInfo.label}</strong> — ${gInfo.desc}</p>
+  `;
+}
+
+// === SECTION 5: GANTT + PERT SIMULATOR ===
+function setProgView(view) {
+  appState.progView = view;
+  [`pert`, `gantt`, `hitos`].forEach(function(v) {
+    const btn = document.getElementById(`prog-view-` + v);
+    const panel = document.getElementById(`panel-prog-` + v);
+    if (btn) btn.setAttribute(`aria-pressed`, v === view ? `true` : `false`);
+    if (panel) panel.hidden = v !== view;
+  });
+}
+
+function clampInt(val, min, max) {
+  const n = parseInt(val, 10);
+  if (isNaN(n)) return min;
+  return Math.max(min, Math.min(max, n));
+}
+
+// Dedicated handlers for every slider/number pair (no snap-back)
+function syncBOptFromSlider(val) {
+  appState.pertB.opt = clampInt(val, 1, 8);
+  const num = document.getElementById(`input-b-opt`);
+  if (num) num.value = appState.pertB.opt;
+  updateProgramacion();
+}
+function syncBOptFromNumber(val) {
+  appState.pertB.opt = clampInt(val, 1, 8);
+  const sl = document.getElementById(`slider-b-opt`);
+  if (sl) sl.value = appState.pertB.opt;
+  updateProgramacion();
+}
+
+function syncBProbFromSlider(val) {
+  appState.pertB.prob = clampInt(val, 2, 12);
+  const num = document.getElementById(`input-b-prob`);
+  if (num) num.value = appState.pertB.prob;
+  updateProgramacion();
+}
+function syncBProbFromNumber(val) {
+  appState.pertB.prob = clampInt(val, 2, 12);
+  const sl = document.getElementById(`slider-b-prob`);
+  if (sl) sl.value = appState.pertB.prob;
+  updateProgramacion();
+}
+
+function syncBPesFromSlider(val) {
+  appState.pertB.pes = clampInt(val, 4, 18);
+  const num = document.getElementById(`input-b-pes`);
+  if (num) num.value = appState.pertB.pes;
+  updateProgramacion();
+}
+function syncBPesFromNumber(val) {
+  appState.pertB.pes = clampInt(val, 4, 18);
+  const sl = document.getElementById(`slider-b-pes`);
+  if (sl) sl.value = appState.pertB.pes;
+  updateProgramacion();
+}
+
+function syncCOptFromSlider(val) {
+  appState.pertC.opt = clampInt(val, 1, 8);
+  const num = document.getElementById(`input-c-opt`);
+  if (num) num.value = appState.pertC.opt;
+  updateProgramacion();
+}
+function syncCOptFromNumber(val) {
+  appState.pertC.opt = clampInt(val, 1, 8);
+  const sl = document.getElementById(`slider-c-opt`);
+  if (sl) sl.value = appState.pertC.opt;
+  updateProgramacion();
+}
+
+function syncCProbFromSlider(val) {
+  appState.pertC.prob = clampInt(val, 2, 12);
+  const num = document.getElementById(`input-c-prob`);
+  if (num) num.value = appState.pertC.prob;
+  updateProgramacion();
+}
+function syncCProbFromNumber(val) {
+  appState.pertC.prob = clampInt(val, 2, 12);
+  const sl = document.getElementById(`slider-c-prob`);
+  if (sl) sl.value = appState.pertC.prob;
+  updateProgramacion();
+}
+
+function syncCPesFromSlider(val) {
+  appState.pertC.pes = clampInt(val, 4, 18);
+  const num = document.getElementById(`input-c-pes`);
+  if (num) num.value = appState.pertC.pes;
+  updateProgramacion();
+}
+function syncCPesFromNumber(val) {
+  appState.pertC.pes = clampInt(val, 4, 18);
+  const sl = document.getElementById(`slider-c-pes`);
+  if (sl) sl.value = appState.pertC.pes;
+  updateProgramacion();
+}
+
+function calcPertTe(t) {
+  // Ensure logical ordering inside formula even if user tests edge values
+  const opt = Math.min(t.opt, t.prob, t.pes);
+  const pes = Math.max(t.opt, t.prob, t.pes);
+  return (opt + 4 * t.prob + pes) / 6;
+}
+
+function updateProgramacion() {
+  const durA = 4.0;
+  const durB = calcPertTe(appState.pertB);
+  const durC = calcPertTe(appState.pertC);
+  const durD = 3.0;
+  const durE = 2.0;
+
+  const teBEl = document.getElementById(`pert-te-b`);
+  const teCEl = document.getElementById(`pert-te-c`);
+  if (teBEl) teBEl.textContent = `te = ` + durB.toFixed(1) + ` días`;
+  if (teCEl) teCEl.textContent = `te = ` + durC.toFixed(1) + ` días`;
+
+  const bCritical = durB >= durC;
+  const cCritical = durC >= durB;
+  const maxBranch = Math.max(durB, durC);
+  const totalDays = durA + maxBranch + durD + durE;
+
+  // Update PERT SVG colors & labels
+  const edgeB = document.getElementById(`pert-edge-b`);
+  const arrowB = document.getElementById(`pert-arrow-b`);
+  const edgeB2 = document.getElementById(`pert-edge-b2`);
+  const labelB = document.getElementById(`pert-label-b`);
+
+  const edgeC = document.getElementById(`pert-edge-c`);
+  const arrowC = document.getElementById(`pert-arrow-c`);
+  const edgeC2 = document.getElementById(`pert-edge-c2`);
+  const labelC = document.getElementById(`pert-label-c`);
+
+  const critColor = `var(--data-4)`;
+  const slackColor = `var(--data-context)`;
+
+  if (edgeB) edgeB.setAttribute(`stroke`, bCritical ? critColor : slackColor);
+  if (edgeB) edgeB.setAttribute(`stroke-width`, bCritical ? `3` : `2`);
+  if (arrowB) arrowB.setAttribute(`fill`, bCritical ? critColor : slackColor);
+  if (edgeB2) edgeB2.setAttribute(`stroke`, bCritical ? critColor : slackColor);
+  if (edgeB2) edgeB2.setAttribute(`stroke-width`, bCritical ? `3` : `2`);
+  if (labelB) labelB.textContent = `B: Diseño (` + durB.toFixed(1) + ` d)`;
+
+  if (edgeC) edgeC.setAttribute(`stroke`, cCritical ? critColor : slackColor);
+  if (edgeC) edgeC.setAttribute(`stroke-width`, cCritical ? `3` : `2`);
+  if (arrowC) arrowC.setAttribute(`fill`, cCritical ? critColor : slackColor);
+  if (edgeC2) edgeC2.setAttribute(`stroke`, cCritical ? critColor : slackColor);
+  if (edgeC2) edgeC2.setAttribute(`stroke-width`, cCritical ? `3` : `2`);
+  if (labelC) labelC.textContent = `C: Difusión (` + durC.toFixed(1) + ` d)`;
+
+  // Summary bar
+  const summary = document.getElementById(`prog-summary-bar`);
+  if (summary) {
+    const pathText = (bCritical && cCritical)
+      ? `Doble ruta crítica simultánea (A → B → D → E y A → C → D → E)`
+      : (bCritical ? `A → B (Diseño UMT) → D → E` : `A → C (Difusión) → D → E`);
+    const slack = Math.abs(durB - durC).toFixed(1);
+    summary.innerHTML = `
+      <span class="aside-label">Resultado de la red PERT</span>
+      <p><strong>Duración mínima del proyecto:</strong> <span class="num-cell">${totalDays.toFixed(1)} días</span> · <strong>Ruta crítica:</strong> ${pathText} · <strong>Holgura en rama no crítica:</strong> <span class="num-cell">${slack} días</span>.</p>
+    `;
+  }
+
+  // Update Gantt bars
+  const ganttEl = document.getElementById(`gantt-bars-container`);
+  if (ganttEl) {
+    const tasks = [
+      { name: `A · Diagnóstico previo`, start: 0, dur: durA, crit: true },
+      { name: `B · Diseño fichas y UMT`, start: durA, dur: durB, crit: bCritical },
+      { name: `C · Difusión comunitaria`, start: durA, dur: durC, crit: cCritical },
+      { name: `D · Taller (4 UMT)`, start: durA + maxBranch, dur: durD, crit: true },
+      { name: `E · Evaluación matriz`, start: durA + maxBranch + durD, dur: durE, crit: true }
+    ];
+    ganttEl.innerHTML = tasks.map(function(t) {
+      const leftPct = ((t.start / totalDays) * 100).toFixed(2);
+      const widthPct = Math.max(8, ((t.dur / totalDays) * 100)).toFixed(2);
+      return `<div class="gantt-row">
+        <div class="gantt-label">${t.name}</div>
+        <div class="gantt-track">
+          <div class="gantt-bar ${t.crit ? `is-critical` : ``}" style="left: ${leftPct}%; width: ${widthPct}%;">
+            ${t.dur.toFixed(1)} d ${t.crit ? `(Crítica)` : ``}
+          </div>
+        </div>
+      </div>`;
+    }).join(``);
+  }
+
+  // Update Milestones table
+  const hitosBody = document.getElementById(`hitos-table-body`);
+  if (hitosBody) {
+    const d1 = durA;
+    const d2 = durA + maxBranch;
+    const d3 = d2 + durD;
+    const d4 = totalDays;
+    const rows = [
+      { id: `H1`, name: `Cierre de diagnóstico y mapa DAFO/Ishikawa`, day: d1, check: `Informe de necesidades y causas consensuado` },
+      { id: `H2`, name: `Fichas UMT y campaña listas (convergencia B+C)`, day: d2, check: `Grupo inscrito y taller de 4 UMT validado` },
+      { id: `H3`, name: `Ejecución completa de sesiones comunitarias`, day: d3, check: `Registro de asistencia e implicación cubierto` },
+      { id: `H4`, name: `Evaluación final y memoria de impacto`, day: d4, check: `Indicadores de matriz contrastados y difundidos` }
+    ];
+    hitosBody.innerHTML = rows.map(function(r) {
+      return `<tr>
+        <td class="num-cell"><strong>${r.id}</strong></td>
+        <td>${r.name}</td>
+        <td class="num-cell">Día ${r.day.toFixed(1)}</td>
+        <td>${r.check}</td>
+      </tr>`;
+    }).join(``);
+  }
+
+  saveAppState();
+}
+
+// === SECTION 6: QUIZ ===
+function selectQuizOption(optionId) {
+  const idx = appState.quizIndex;
+  appState.quizAnswers[idx] = optionId;
+  renderQuiz();
+  saveAppState();
+}
+
+function stepQuiz(delta) {
+  const next = appState.quizIndex + delta;
+  if (next >= 0 && next < QUIZ_DATA.length) {
+    appState.quizIndex = next;
+    renderQuiz();
+    saveAppState();
+  }
+}
+
+function resetQuiz(btn) {
+  if (!btn) return;
+  if (btn.dataset.armed !== `true`) {
+    btn.dataset.armed = `true`;
+    btn.textContent = `Confirmar reinicio`;
+    return;
+  }
+  btn.dataset.armed = `false`;
+  btn.textContent = `Reiniciar test`;
+  appState.quizAnswers = {};
+  appState.quizIndex = 0;
+  renderQuiz();
+  saveAppState();
+}
+
+function renderQuiz() {
+  const q = QUIZ_DATA[appState.quizIndex];
+  const progressEl = document.getElementById(`quiz-progress-label`);
+  const titleEl = document.getElementById(`quiz-scenario-title`);
+  const promptEl = document.getElementById(`quiz-scenario-prompt`);
+  const gridEl = document.getElementById(`quiz-options-grid`);
+  const feedbackEl = document.getElementById(`quiz-feedback-box`);
+  const scoreBadge = document.getElementById(`quiz-score-badge`);
+  const prevBtn = document.getElementById(`quiz-prev-btn`);
+  const nextBtn = document.getElementById(`quiz-next-btn`);
+
+  if (!q || !gridEl || !feedbackEl) return;
+
+  if (progressEl) progressEl.textContent = `ENTRENAMIENTO · ESCENARIO ` + (appState.quizIndex + 1) + ` DE ` + QUIZ_DATA.length;
+  if (titleEl) titleEl.textContent = q.title;
+  if (promptEl) promptEl.textContent = q.prompt;
+
+  const chosen = appState.quizAnswers[appState.quizIndex];
+  gridEl.innerHTML = q.options.map(function(opt) {
+    let cls = `quiz-option`;
+    if (chosen) {
+      if (opt.id === q.correct) cls += ` is-correct`;
+      else if (opt.id === chosen) cls += ` is-wrong`;
+    }
+    return `<button type="button" class="${cls}" onclick="selectQuizOption('${opt.id}')">${opt.label}</button>`;
+  }).join(``);
+
+  if (chosen) {
+    const isOk = chosen === q.correct;
+    feedbackEl.hidden = false;
+    feedbackEl.innerHTML = `
+      <span class="aside-label">${isOk ? `Elección adecuada` : `Conviene revisar la herramienta`}</span>
+      <p>${q.explanation}</p>
+    `;
+  } else {
+    feedbackEl.hidden = true;
+    feedbackEl.innerHTML = ``;
+  }
+
+  let correctCount = 0;
+  QUIZ_DATA.forEach(function(item, i) {
+    if (appState.quizAnswers[i] === item.correct) correctCount++;
+  });
+  if (scoreBadge) scoreBadge.textContent = `Aciertos: ` + correctCount + ` / ` + QUIZ_DATA.length;
+
+  if (prevBtn) prevBtn.disabled = appState.quizIndex === 0;
+  if (nextBtn) nextBtn.disabled = appState.quizIndex === QUIZ_DATA.length - 1;
+}
+
+// === INITIALIZATION ===
+async function initApp() {
+  if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+    try {
+      const saved = await window.notebookAppApi.getAppState();
+      if (saved && typeof saved === `object`) {
+        if (saved.customDafo) appState.customDafo = saved.customDafo;
+        if (saved.dafoStrategy && DAFO_STRATEGIES[saved.dafoStrategy]) appState.dafoStrategy = saved.dafoStrategy;
+        if (saved.ishikawaRib && ISHIKAWA_RIBS[saved.ishikawaRib]) appState.ishikawaRib = saved.ishikawaRib;
+        if (typeof saved.pipToday === `number`) appState.pipToday = saved.pipToday;
+        if (typeof saved.pipGoal === `number`) appState.pipGoal = saved.pipGoal;
+        if (saved.pertB) appState.pertB = saved.pertB;
+        if (saved.pertC) appState.pertC = saved.pertC;
+        if (typeof saved.quizIndex === `number`) appState.quizIndex = saved.quizIndex;
+        if (saved.quizAnswers) appState.quizAnswers = saved.quizAnswers;
+      }
+    } catch (e) {
+      // Fallback cleanly to defaults
+    }
+  }
+
+  // Sync slider/input values from restored state
+  const bOptSl = document.getElementById(`slider-b-opt`);
+  const bOptIn = document.getElementById(`input-b-opt`);
+  const bProbSl = document.getElementById(`slider-b-prob`);
+  const bProbIn = document.getElementById(`input-b-prob`);
+  const bPesSl = document.getElementById(`slider-b-pes`);
+  const bPesIn = document.getElementById(`input-b-pes`);
+
+  const cOptSl = document.getElementById(`slider-c-opt`);
+  const cOptIn = document.getElementById(`input-c-opt`);
+  const cProbSl = document.getElementById(`slider-c-prob`);
+  const cProbIn = document.getElementById(`input-c-prob`);
+  const cPesSl = document.getElementById(`slider-c-pes`);
+  const cPesIn = document.getElementById(`input-c-pes`);
+
+  if (bOptSl) bOptSl.value = appState.pertB.opt;
+  if (bOptIn) bOptIn.value = appState.pertB.opt;
+  if (bProbSl) bProbSl.value = appState.pertB.prob;
+  if (bProbIn) bProbIn.value = appState.pertB.prob;
+  if (bPesSl) bPesSl.value = appState.pertB.pes;
+  if (bPesIn) bPesIn.value = appState.pertB.pes;
+
+  if (cOptSl) cOptSl.value = appState.pertC.opt;
+  if (cOptIn) cOptIn.value = appState.pertC.opt;
+  if (cProbSl) cProbSl.value = appState.pertC.prob;
+  if (cProbIn) cProbIn.value = appState.pertC.prob;
+  if (cPesSl) cPesSl.value = appState.pertC.pes;
+  if (cPesIn) cPesIn.value = appState.pertC.pes;
+
+  renderQ12();
+  renderDafoMatrix();
+  selectDafoStrategy(appState.dafoStrategy);
+  selectIshikawaRib(appState.ishikawaRib);
+  selectTreeBranch(appState.treeBranch);
+  renderPipTree();
+  updateProgramacion();
+  renderQuiz();
+
+  if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+    window.notebookAppApi.notifyAppReady();
+  }
+}
+
+document.addEventListener(`DOMContentLoaded`, function() {
+  initApp();
+});
+</script>
+</body>
+</html>
