@@ -1,2 +1,2 @@
-# MIS_Deldiagn-sticoinicial-decisi-n_compartida
+# MIS_Deldiagnostico_inicial-decision_compartida
 Del diagnóstico inicial a la decisión compartida.
